@@ -1,0 +1,155 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Erdős Problem 1218: negative partition relations in ZFC"
+  description: >-
+    Lean 4 formalization of the classical lexicographic colouring argument
+    giving 2^μ ↛ (μ⁺, 4)³, with countably many colours, and its consequences
+    for Erdős Problem 1218 at β = ω_{ω+1}. In ZFC it proves the
+    same-first-target formulation ℵ_{β+1} ↛ (ℵ_{β+1}, 4, 4, …)³ outright, and
+    the corrected relation ℵ_{β+1} ↛ (ℵ_β, 4, 4, …)³ whenever ℵ_β is not a
+    strong limit. The open case of Problem 1218, under GCH, is not resolved.
+  authors:
+    - "Sven Hardy Benson"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Sven Hardy Benson"
+
+classification:
+  arxiv: ["math.LO", "math.CO"]
+  msc2020: ["03E02", "03E05", "03E10", "03B35"]
+
+sources:
+  - title: "Partition relations for cardinal numbers"
+    authors:
+      - "Paul Erdős"
+      - "András Hajnal"
+      - "Richard Rado"
+    id: "EHR65"
+    type: "article"
+    location: "Acta Mathematica Academiae Scientiarum Hungaricae 16 (1965), 93–196"
+    relationship: "formalizes"
+    note: >-
+      Source of the classical colouring argument for 2^μ ↛ (μ⁺, 4)³ and of the
+      problem. The formalization follows the standard lexicographic argument;
+      it does not transcribe a particular numbered theorem of the paper.
+    author_endorsement: "n/a"
+  - title: "Unsolved problems in set theory"
+    authors:
+      - "Paul Erdős"
+      - "András Hajnal"
+    id: "ErHa71"
+    type: "article"
+    location: "Axiomatic Set Theory, Proc. Sympos. Pure Math. XIII, Part I (1971), 17–48"
+    relationship: "background"
+    note: "States the problem under GCH as the only one of its type then open."
+    author_endorsement: "n/a"
+  - title: "The Erdős–Hajnal problem list"
+    authors:
+      - "Péter Komjáth"
+    id: "Ko25b"
+    type: "article"
+    location: "Bulletin of Symbolic Logic (2025), 418–461"
+    relationship: "background"
+    note: >-
+      Problem 1 there states the problem with first target ℵ_{β+1}; that
+      formulation is erdos_1218_komjath_variant here, proved in ZFC.
+    author_endorsement: "not-contacted"
+  - title: "Erdős Problem #1218"
+    contributors:
+      - name: "Thomas Bloom"
+        role: "site maintainer"
+    id: "https://www.erdosproblems.com/1218"
+    type: "web page"
+    location: "https://www.erdosproblems.com/1218"
+    relationship: "background"
+    note: "Problem statement and its corrected form, with first target ℵ_β."
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures"
+    relationship: "builds-on"
+    note: >-
+      The definitions cardinalPartitionRel and targets are copied verbatim from
+      FormalConjectures (FormalConjecturesForMathlib/Combinatorics/SetTheory/
+      PartitionRelation.lean and FormalConjectures/ErdosProblems/1218.lean,
+      Apache-2.0), where the open statement erdos_1218 is recorded. The proof
+      development is ported from research/erdos-1218/LexColouring.lean in
+      Svyable/formal-conjectures at 0779d7b8a65dbdb3d722cc6f67d68dc03171b226.
+
+status:
+  scope: >-
+    Formalized: the colouring λ ↛ (κ₀, 4, 4, …)³ for ℵ₀ ≤ μ, λ ≤ 2^μ, μ < κ₀;
+    κ⁺ ↛ (κ, 4, 4, …)³ when some infinite μ < κ has cf κ ≤ μ and κ ≤ 2^μ; at
+    β = ω_{ω+1}, ℵ_{β+1} ↛ (ℵ_{β+1}, 4, 4, …)³ in ZFC; and
+    ℵ_{β+1} ↛ (ℵ_β, 4, 4, …)³ when ℵ_β is not a strong limit. Not formalized:
+    the corrected relation when ℵ_β is a strong limit, which includes every
+    model of GCH. That is the open content of Problem 1218.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude", "ChatGPT"]
+      framework: "n/a"
+      tool_setup: "AI assistants used to draft and repair Lean proofs, checked with Lean and Lake"
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "not tracked"
+      prompting_notes: "n/a"
+  spend_usd: "not tracked"
+  notes: >-
+    The mathematical argument is classical. The Lean proofs were developed with
+    AI assistance from Claude and ChatGPT, then checked by the Lean kernel and
+    Comparator. The human author chose the statements and audited them against
+    the sources.
+
+fidelity:
+  divergences: >-
+    Partition relations are stated for cardinals in Type 0 with colours indexed
+    by (ω : Ordinal).ToType, following FormalConjectures. The hypothesis "ℵ_β is
+    not a strong limit" uses Mathlib's Cardinal.IsStrongLimit. No other
+    divergences known.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    Challenge statements were checked against FormalConjectures' erdos_1218 and
+    erdos_1218.variants.komjath, and against the source formulations. No
+    external mathematical review yet.
+
+alignment:
+  namespace: "Erdos1218"
+  statements:
+    - source: "EHR65, the colouring 2^μ ↛ (μ⁺, 4)³"
+      lean: "Erdos1218.not_cardinalPartitionRel_of_le_two_pow"
+      module: "Challenge"
+      status: "proved"
+      note: "Stated with countably many colours and first target any κ₀ > μ."
+    - source: "Consequence for successors of singular non-strong-limit cardinals"
+      lean: "Erdos1218.not_cardinalPartitionRel_succ_of_cof_le"
+      module: "Challenge"
+      status: "proved"
+      note: "κ⁺ ↛ (κ, 4, 4, …)³ when μ < κ, cf κ ≤ μ, κ ≤ 2^μ."
+    - source: "Ko25b, Problem 1 (first target ℵ_{β+1})"
+      lean: "Erdos1218.erdos_1218_komjath_variant"
+      module: "Challenge"
+      status: "proved"
+      note: "Holds in ZFC, so the GCH hypothesis of that formulation is not needed."
+    - source: "erdosproblems.com/1218, corrected statement (first target ℵ_β)"
+      lean: "Erdos1218.erdos_1218_of_not_isStrongLimit"
+      module: "Challenge"
+      status: "partial"
+      note: >-
+        Proved only when ℵ_β is not a strong limit. Under GCH ℵ_β is a strong
+        limit, so the problem as posed remains open.
+
+acknowledgements: >-
+  Mathlib; Google DeepMind's Formal Conjectures project for the definitions and
+  problem statement; the Palomar starter template.

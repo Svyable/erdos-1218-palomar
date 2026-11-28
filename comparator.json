@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Erdos1218.not_cardinalPartitionRel_of_le_two_pow",
+    "Erdos1218.not_cardinalPartitionRel_succ_of_cof_le",
+    "Erdos1218.erdos_1218_komjath_variant",
+    "Erdos1218.erdos_1218_of_not_isStrongLimit"
+  ],
+  "definition_names": [
+    "Erdos1218.cardinalPartitionRel",
+    "Erdos1218.targets"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}
