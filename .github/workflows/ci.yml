@@ -101,6 +101,13 @@ jobs:
       - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
         with:
           build: false
+      - name: Let Lake start processes while documentation data is in memory
+        # Lake spawns git for source links after the core documentation pass.
+        # On the hosted runner that spawn fails with ENOMEM under the default
+        # heuristic overcommit, so allow it and report the memory available.
+        run: |
+          free -m
+          sudo sysctl -w vm.overcommit_memory=1
       - name: Build doc-gen4 output
         working-directory: docbuild
         env:
