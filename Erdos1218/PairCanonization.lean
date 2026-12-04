@@ -72,7 +72,8 @@ theorem canonize_cross_blocks {I V C : Type} [LinearOrder I]
     by_contra hn
     have he : B1 j = ∅ := Set.not_nonempty_iff_eq_empty.mp hn
     have hcard := hB1card j
-    rw [he, Cardinal.mk_empty] at hcard
+    have hz : #(∅ : Set V) = 0 := by simp
+    rw [he, hz] at hcard
     exact (aleph0_pos.trans_le (hreg j).aleph0_le).ne' hcard.symm
   let rep (j : I) : V := (hnonempty j).choose
   have hrep (j : I) : rep j ∈ B1 j := (hnonempty j).choose_spec
