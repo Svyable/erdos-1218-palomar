@@ -47,6 +47,8 @@ theorem pairRamseyOn_of_large_image {A B : Type} {κ θ : Cardinal.{0}}
   let d : Sym2 A → ℕ :=
     Sym2.lift ⟨fun x y => if f x = f y then 0 else c s(f x, f y),
       fun x y => by
+        change (if f x = f y then 0 else c s(f x, f y)) =
+          (if f y = f x then 0 else c s(f y, f x))
         by_cases hxy : f x = f y
         · rw [if_pos hxy, if_pos hxy.symm]
         · rw [if_neg hxy, if_neg (Ne.symm hxy), Sym2.eq_swap]⟩
@@ -112,7 +114,8 @@ theorem exists_large_image_map (κ : Cardinal.{0}) (hκ : ℵ₀ ≤ κ) :
   rw [Cardinal.mk_image_eq Subtype.val_injective, Ordinal.cof_toType] at hlow
   have hcard : #(p '' H) = κ.ord.cof :=
     le_antisymm ((Cardinal.mk_set_le _).trans_eq hSc) hlow
-  rw [← Set.image_image, Cardinal.mk_image_eq e.injective]
+  have him : (e ∘ p) '' H = e '' (p '' H) := (Set.image_image e p H).symm
+  rw [him, Cardinal.mk_image_eq e.injective]
   exact hcard
 
 /-- Negative pair relations with a full-sized zero target lift from
@@ -141,7 +144,7 @@ theorem negative_pairs_1218
 separate the negative pair relation and the still-open restricted instance
 of 1167 from the arithmetic and target normalization. -/
 theorem corrected_1218_of_restricted_step
-    (hGCH : GCH)
+    (hpow : (2 : Cardinal.{0}) ^ ℵ_ (ω_ (ω + 1)) = ℵ_ (ω_ (ω + 1) + 1))
     (hPair : ¬ cardinalPartitionRel (ℵ_ (ω_ (ω + 1))) 2 ω
       (targets (ℵ_ (ω_ (ω + 1))) 3))
     (hStep : cardinalPartitionRel ((2 : Cardinal.{0}) ^ ℵ_ (ω_ (ω + 1))) 3 ω
@@ -153,8 +156,6 @@ theorem corrected_1218_of_restricted_step
   intro h
   apply hPair
   apply hStep
-  have hpow : (2 : Cardinal.{0}) ^ ℵ_ (ω_ (ω + 1)) = ℵ_ (ω_ (ω + 1) + 1) := by
-    simpa only [Order.succ_eq_add_one] using hGCH (ω_ (ω + 1))
   have htargets : (fun i => targets (ℵ_ (ω_ (ω + 1))) 3 i + 1) =
       targets (ℵ_ (ω_ (ω + 1))) 4 := by
     funext i
