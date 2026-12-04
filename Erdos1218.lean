@@ -9,3 +9,4 @@ public import Erdos1218.PairCanonization
 public import Erdos1218.FirstDifference
 public import Erdos1218.SmallCofinality
 public import Erdos1218.PrefixTree
+public import Erdos1218.PrefixReduction
