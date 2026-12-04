@@ -17,7 +17,7 @@ open Cardinal Ordinal Set
 namespace Erdos1218.Research
 
 noncomputable def natColour (n : ℕ) : (ω : Ordinal.{0}).ToType :=
-  enum (α := (ω : Ordinal.{0}).ToType) (· < ·) ⟨(n : Ordinal.{0}), by simpa only [type_toType] using natCast_lt_omega0 n⟩
+  enum (α := (ω : Ordinal.{0}).ToType) (· < ·) ⟨(n : Ordinal.{0}), by simpa only [type_toType, Set.mem_Iio] using natCast_lt_omega0 n⟩
 
 theorem typein_natColour (n : ℕ) :
     typein (α := (ω : Ordinal.{0}).ToType) (· < ·) (natColour n) = (n : Ordinal.{0}) := by
@@ -38,7 +38,7 @@ noncomputable def colourTwo {A : Type} [DecidableEq A] (c : Sym2 A → ℕ)
   c s(h.choose, h.choose_spec.choose)
 
 theorem colourTwo_pair {A : Type} [DecidableEq A] (c : Sym2 A → ℕ)
-    (x y : A) (hxy : x ≠ y) (hs : ({x, y} : Finset A).card = 2) :
+    (x y : A) (_hxy : x ≠ y) (hs : ({x, y} : Finset A).card = 2) :
     colourTwo c ⟨{x, y}, hs⟩ = c s(x, y) := by
   unfold colourTwo
   dsimp only
