@@ -22,7 +22,7 @@ namespace Erdos1218.Research
 partition relation if it has neither a full-sized zero-homogeneous family
 nor a positive homogeneous increasing quadruple. -/
 theorem negative_triples_of_ordered_rule {V : Type} [LinearOrder V]
-    {λ κ : Cardinal.{0}} (hV : #V = λ)
+    {μ κ : Cardinal.{0}} (hV : #V = μ)
     (c : V → V → V → Option (ℕ × Bool))
     (hlarge : ∀ H : Set V, #H = κ →
       ∃ x ∈ H, ∃ y ∈ H, ∃ z ∈ H, x < y ∧ y < z ∧ c x y z ≠ none)
@@ -30,7 +30,7 @@ theorem negative_triples_of_ordered_rule {V : Type} [LinearOrder V]
       ∀ n : ℕ, ∀ b : Bool,
         c w x y = some (n,b) → c x y z = some (n,b) →
         c w y z = some (n,b) → c w x z = some (n,b) → False) :
-    ¬ cardinalPartitionRel λ 3 ω (targets κ 4) := by
+    ¬ cardinalPartitionRel μ 3 ω (targets κ 4) := by
   classical
   letI : DecidableEq V := LinearOrder.toDecidableEq
   let col : {s : Finset V // s.card = 3} → (ω : Ordinal.{0}).ToType :=
