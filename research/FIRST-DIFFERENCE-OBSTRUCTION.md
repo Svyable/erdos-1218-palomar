@@ -70,3 +70,28 @@ The two-stage thinning is the pair case of the classical General Canonization Le
 - [Classical Erdős–Rado pair theorem, Theorem 2.12](https://spot.colorado.edu/~szendrei/ST_S21/lec-combin.pdf#page=8).
 
 The mathematical argument is recorded for independent scrutiny; exact-source priority is not investigated sufficiently to claim novelty.
+
+
+## 5. Matching positive construction for small cofinality
+
+For singular strong-limit κ with θ=cf κ≤2^ℵ₀, a least-difference-only rule *does* suffice. This is consistent with the singular small-cofinality case reported in the December 1 preprint above; no claim of novelty.
+
+Partition the coordinates κ into θ consecutive blocks B_i of sizes <κ. Choose an injection i↦f_i from θ into 2^ω. For i≠j let e(i,j)=1+ the least bit where f_i differs from f_j. This is positive and has no positive monochromatic triangle: among three binary values at a given bit, two must agree. Define d(a,b)=0 when a,b lie in the same coordinate block, and otherwise d(a,b)=e(i,j) for their block indices. This is symmetric and has no positive monochromatic triangle, since a positive triangle requires three distinct block indices.
+
+Apply the tagged first-difference rule from Section 1. It has no positive monochromatic four-set. Suppose H is zero-homogeneous with at least two points. Let a be the least first-difference coordinate attained by a pair of H; all points agree below a, and both bits occur at a. If b>a is any first difference of two points of H, those two points agree at a. Adjoin a third point from the opposite side of the split at a. Its lexicographically sorted triple has consecutive difference labels a,b or b,a. Its color is zero, so a,b belong to the same block. This holds for every attained first difference, including a itself. Therefore restriction to that one coordinate block is injective on H: any distinct two points first differ at a coordinate of the block. Hence |H|≤2^|B_i|<κ by strong limit. This proves 2^κ ↛ (κ,4,4,…)³ for this range, without any GCH hypothesis.
+
+Together with Section 4 this gives a classification **within the least-difference-only construction class**, for singular strong-limit κ: a countable rule succeeds iff cf κ≤2^ℵ₀. It is not a classification of arbitrary triple colorings. The lower direction is a constructive mathematical proof, but not yet kernel-formalized.
+
+The same proofs extend to any infinite palette size γ, replacing ℵ₀ by γ, the cutoff 2^ℵ₀ by 2^γ, and binary sequences of length ω by length γ. In the obstruction case γ<θ<κ, so the profile bounds γ^θ=2^θ and γ^|P|≤2^max(γ,|P|,ℵ₀) are below κ, and regular block sizes can be chosen above them. One uses the general Erdős–Rado pair theorem at (2^γ)^+ and at (2^μ_i)^+ for μ_i≥max(θ,γ). The constructive direction uses two tags per positive color, preserving palette cardinality γ. This generalization also needs independent review before formal publication.
+
+## 6. Reusable external infrastructure for completing the formalization
+
+- The 1167 finite-target proof at [pinned source](https://github.com/mnn31/erdos-lean/blob/5cb725981b3ad137103ef908eb6ecff9e7ed9bdf/ErdosLean/Erdos1167.lean#L374) has the theorem `pos_infinite`. At arity two and all targets three, its upper bound gives the needed monochromatic-triangle threshold for an infinite palette.
+- The registered 1219 development has [`erdosRado_unbalanced`](https://github.com/jbaelaw/erdos1219-lean/blob/00e696a9cd2bbd8cad33d2cdc90ad385058c1466/Erdos1219/UnbalancedErdosRado.lean) for two colors: (2^μ)^+ → ((2^μ)^+, μ^+)². Coalesce all positive colors into one; if μ≥θ>2^ℵ₀, the second homogeneous alternative is impossible by the triangle threshold, and the first provides the zero block. This suggests a route to discharge the positive partition input without developing the entire generalized Erdős–Rado theorem anew.
+- `PairCanonization.lean` implements the two thinning passes abstractly. It deliberately does not assume the General Canonization Lemma as an axiom.
+
+The external proof repositories use different pinned toolchains and statements. Audit their exact dependencies, licenses, axiom logs and compatibility before reuse. These are leads, not imported or verified dependencies.
+
+## 7. Research direction beyond the obstruction
+
+Any successful lexicographic approach in the large-cofinality range must retain more information than the two coordinate labels. One precise candidate is to color comparable splitting nodes (binary prefixes), not just their lengths. A triple gives two comparable split nodes; direction tags again exclude positive quadruples if the comparable-pair coloring avoids positive monochromatic triangles along chains. A zero-homogeneous family H is exactly one whose splitting nodes have only zero-colored comparable pairs: every comparable pair of genuine splitting nodes is realized by a triple of branches, and every triple produces such a pair. If |H|=κ, its splitting nodes have cardinality κ (otherwise the restriction to the <κ coordinates at which they split injects H into a binary function space of cardinality <κ). The missing construction is therefore a prefix-sensitive coloring with no zero-comparable splitting tree of κ branches. This is a candidate sufficient condition, not a proof of existence.
