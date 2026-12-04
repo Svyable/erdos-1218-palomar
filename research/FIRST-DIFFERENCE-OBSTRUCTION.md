@@ -38,3 +38,35 @@ For the corrected 1218 under GCH, θ=ℵ_(ω+1)>2^ℵ₀, so the assumptions on 
 - [Ordinal stepping-up, Palomar](https://palomar-registry.org/entry?id=PALOMAR-2026-09-08-000003&version=1): related work only.
 
 No claim of priority. Next mathematical task: a construction with genuinely richer intermediate information than the cofinality-block index, or a different proof of the restricted stepping-up implication. Positive quadruple avoidance by itself is not the missing step; controlling zero-homogeneous sets of singular size is.
+
+
+## 4. Stronger obstruction: every fixed rule on the two first differences
+
+This strengthens Section 2 beyond block-pulled-back colorings. It is a deduction using classical canonization ideas, not a priority claim. The full statement is not yet formalized.
+
+**Proposition.** Let κ be singular strong limit and θ=cf κ>2^ℵ₀. For any fixed function F from ordered pairs of distinct coordinates below κ to ℕ, color lexicographically ordered triples x<y<z in 2^κ by F(δ(x,y),δ(y,z)). Either there is a positive monochromatic four-set or a zero-homogeneous set of cardinality κ.
+
+Proof.
+
+(A) Assume no positive monochromatic four-set. For coordinates a<b define D({a,b})=(F(a,b),F(b,a)), with distinguished zero (0,0). No triangle of coordinates has constant nonzero D. Indeed for any a<b<c, there exist four lex-increasing binary strings whose consecutive first differences are a,b,c (take successive indicator sets ∅,{a},{a,b},{a,b,c}). Their four triple labels are (a,b),(b,c),(a,c),(a,b) up to listing. Thus if the common first component were positive, these four strings would be homogeneous in that color. For a positive second component use consecutive differences c,b,a (take ∅,{c},{b},{a}). The same computation now uses the reversed pairs. Consequently D is a countable pair coloring with no nonzero monochromatic triangle.
+
+(B) Canonize D on large ordered coordinate blocks. Choose increasing infinite cardinals μ_i (i<θ), each ≥θ, cofinal in κ. Recursively choose regular cardinals λ_i<κ such that λ_i>2^μ_i, λ_i>2^θ, and λ_i>2^|⋃_{h<i}A_h|, with A_i consecutive coordinate intervals of cardinality λ_i. This recursion is possible by the strong-limit property and cf κ=θ; every proper initial sum has cardinality <κ. The ordinal sum of all intervals is κ.
+
+For each j, map y∈A_j to the profile (D({x,y}):x∈⋃_{i<j}A_i). There are fewer than λ_j profiles, by the cardinal bound above (for the empty prefix there is one profile). Regularity yields B_j⊆A_j of size λ_j on which this profile is constant.
+
+For each i, choose one representative y_j∈B_j for every j>i and thin B_i according to the profile (D({x,y_j}):j>i). There are at most (ℵ₀)^θ=2^θ<λ_i profiles, so a set C_i⊆B_i of size λ_i has constant profile. Thus D is constant on C_i×C_j for i<j: its value is independent of y by the first thinning and of x by the second.
+
+By Erdős–Rado, λ_i>2^μ_i implies the existence of a homogeneous subset of C_i of size at least μ_i for the countable D-coloring. Its color is (0,0), since all nonzero colors have no monochromatic triangle. Choose such a subset S_i of cardinality μ_i. We now have internal zero blocks S_i with cofinal sizes, and a countable coloring e of their index pairs, constant across blocks. The coloring e has no nonzero homogeneous triangle (choose one point from each block).
+
+(C) Find i with θ many later zero neighbors J as in Section 2, applying the same Erdős–Rado argument to e. Choose distinct t_j∈S_i for j∈J. In the comb construction use S_i and S_j instead of the full intervals B_i and B_j. Every first difference between groups is in S_i, and every internal first difference is in S_j. Any pair of adjacent difference labels for a triple lies either in a single S_i/S_j or in S_i and S_j; in each case D=(0,0) on the distinct labels. Therefore both orders give F=0. The union has size κ because the μ_j are cofinal in κ and κ is strong limit. This proves the proposition.
+
+### Implications and limits
+
+This excludes **any countable coloring of triples depending only on the two consecutive least-difference coordinates** in the natural lexicographic order, rather than only a particular cofinality-lift coloring. It also excludes a rule depending on the three pairwise least differences, because the third is the minimum of the other two. It does not exclude constructions depending on the actual binary prefixes, nonlocal data, alternative orders, or arbitrary ternary colorings.
+
+The two-stage thinning is the pair case of the classical General Canonization Lemma. Related references:
+- [Hajnal–Larson, Partition Relations, Handbook of Set Theory (2010), §7, Theorem 7.2](https://www.nzdr.ru/data/media/biblio/kolxoz/M/MA/MAa/Foreman%20M.%2C%20Kanamori%20A.%20%28eds.%29%20Handbook%20of%20Set%20Theory%20%28Springer%2C%202010%29%28ISBN%209781402048432%29%28O%29%282212s%29_MAa_.pdf#page=181).
+- [On certain polarized partitions, canonization lemma](https://www.renyi.hu/~p_erdos/1970-25.pdf#page=21).
+- [Classical Erdős–Rado pair theorem, Theorem 2.12](https://spot.colorado.edu/~szendrei/ST_S21/lec-combin.pdf#page=8).
+
+The mathematical argument is recorded for independent scrutiny; exact-source priority is not investigated sufficiently to claim novelty.
