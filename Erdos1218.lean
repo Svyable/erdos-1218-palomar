@@ -12,3 +12,4 @@ public import Erdos1218.PrefixTree
 public import Erdos1218.PrefixReduction
 public import Erdos1218.SpineComb
 public import Erdos1218.TwoLevelComb
+public import Erdos1218.EndPair
