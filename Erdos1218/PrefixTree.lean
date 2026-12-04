@@ -34,7 +34,9 @@ theorem prefixAt_eq {x y : Lex (A → Bool)} {a : A}
   apply Prod.ext
   · rfl
   · funext j
-    by_cases hj : j < a <;> simp [prefixAt, hj, h]
+    by_cases hj : j < a
+    · simpa [prefixAt, hj] using h j hj
+    · simp [prefixAt, hj]
 
 noncomputable def splitNode (x y : Lex (A → Bool)) : SplitNode A :=
   prefixAt x (firstDiff x y)
@@ -54,7 +56,7 @@ theorem prefixAt_lt {x y : Lex (A → Bool)} {a b : A} (hab : a < b)
   refine ⟨hab, ?_⟩
   intro j hj
   change j < a at hj
-  simp [prefixAt, hj, hj.trans hab, h j hj]
+  simpa [prefixAt, hj, hj.trans hab] using h j hj
 
 theorem splitNode_comparable {x y z : Lex (A → Bool)} (hxy : x < y) (hyz : y < z) :
     PrefixLt (splitNode x y) (splitNode y z) ∨
