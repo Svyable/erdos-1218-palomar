@@ -17,12 +17,12 @@ For any infinite cardinal k, let t = cf(k). Take a cofinal subset S of the initi
 
 A zero-homogeneous k-set projects to a zero-homogeneous t-set. A positive monochromatic triangle has three distinct images and projects to the forbidden positive triangle. This proves the negative relation at k from the negative relation at t.
 
-CofinalityLift.lean contains proof drafts of the abstract pullback, existence of the map, cofinality specialization to 1218, and a separate conditional reduction for the exact Finset partition relation. They contain no explicit admitted proofs, but kernel verification is required. The Sym2 pair Ramsey definition is generalized from the body of the upstream FormalConjecturesForMathlib/SetTheory/Ordinal/PartitionRelation.lean (Apache-2.0; The Formal Conjectures Authors).
+CofinalityLift.lean contains the abstract pullback, existence of the map, cofinality specialization to 1218, and a separate conditional reduction for the exact Finset partition relation. All six printed axiom reports at commit 72e31726c3a1ba417d2a8509e62fced0918568c7 passed (only propext, Classical.choice, Quot.sound) in [the build log](https://github.com/Svyable/erdos-1218-palomar/actions/runs/47436203925/job/145402021848). The local cardinal-arithmetic equation suffices for the conditional reduction; the standalone Mathlib project does not define the upstream GCH predicate. The later PairBridge.lean and DeltaObstruction.lean additions still require their own CI checks. The Sym2 pair Ramsey definition is generalized from the body of the upstream FormalConjecturesForMathlib/SetTheory/Ordinal/PartitionRelation.lean (Apache-2.0; The Formal Conjectures Authors).
 
 ## Remaining bridges
 
 1. Replay the pinned external proof, audit axioms, and verify licensing before importing or adapting it.
-2. Establish the equivalence needed from the Finset pair partition relation with colors omega.ToType to PairRamseyOn with colors Nat. One direction suffices: positive Finset relation implies positive Sym2 relation on the initial ordinal. Take the pair color on a 2-element finset to be the given Sym2 color, transported by an equivalence Nat ≃ omega.ToType preserving zero. A color-0 homogeneous set has the full cardinality; a positive homogeneous set of cardinality three supplies a triangle. This is a separate proof obligation, not an assumed theorem.
+2. The needed one-way representation bridge is now drafted in PairBridge.lean, using a zero-preserving injection Nat → omega.ToType and Finset.card_eq_two. A positive finite-set relation implies the positive Sym2 relation. Check the new build and axiom audit before claiming the bridge.
 3. Combine the existing 1168 result and cofinality transfer once kernel checked.
 4. Prove the restricted stepping-down implication of 1167, or find another valid construction. This is the genuine open obligation. Merely providing it as a hypothesis does not solve 1218.
 
