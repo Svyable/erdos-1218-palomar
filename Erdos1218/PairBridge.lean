@@ -17,7 +17,7 @@ open Cardinal Ordinal Set
 namespace Erdos1218.Research
 
 noncomputable def natColour (n : ℕ) : (ω : Ordinal.{0}).ToType :=
-  enum (α := (ω : Ordinal.{0}).ToType) (· < ·) ⟨(n : Ordinal.{0}), natCast_lt_omega0 n⟩
+  enum (α := (ω : Ordinal.{0}).ToType) (· < ·) ⟨(n : Ordinal.{0}), by simpa only [type_toType] using natCast_lt_omega0 n⟩
 
 theorem typein_natColour (n : ℕ) :
     typein (α := (ω : Ordinal.{0}).ToType) (· < ·) (natColour n) = (n : Ordinal.{0}) := by
@@ -46,8 +46,10 @@ theorem colourTwo_pair {A : Type} [DecidableEq A] (c : Sym2 A → ℕ)
   change c s(h.choose, h.choose_spec.choose) = c s(x, y)
   have hne := h.choose_spec.choose_spec.1
   have he := h.choose_spec.choose_spec.2
-  have ha : h.choose ∈ ({x, y} : Finset A) := by rw [he]; simp
-  have hb : h.choose_spec.choose ∈ ({x, y} : Finset A) := by rw [he]; simp
+  have ha : h.choose ∈ ({x, y} : Finset A) :=
+    Eq.mpr (congrArg (fun t : Finset A => h.choose ∈ t) he) (by simp)
+  have hb : h.choose_spec.choose ∈ ({x, y} : Finset A) :=
+    Eq.mpr (congrArg (fun t : Finset A => h.choose_spec.choose ∈ t) he) (by simp)
   simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb
   apply congrArg c
   apply Sym2.eq_iff.mpr
