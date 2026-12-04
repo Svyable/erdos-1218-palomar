@@ -42,9 +42,10 @@ theorem endPairRule_some {d : V → V → V → ℕ} {x y z : V} {n : ℕ} {b : 
     d z x y = n ∧ n ≠ 0 := by
   by_cases hz : d z x y = 0
   · simp [endPairRule,hz] at h
-  · have he : d z x y = n := by simpa [endPairRule,hz] using congrArg
-      (fun c : Option (ℕ × Bool) => c.map Prod.fst) h
-    exact ⟨he, he ▸ hz⟩
+  · have he : d z x y = n := by
+      have hh := congrArg (fun c : Option (ℕ × Bool) => c.map Prod.fst) h
+      simpa [endPairRule,hz] using hh
+    exact ⟨he, fun hn => hz (he.trans hn)⟩
 
 /-- End-vertex pair rules are sufficient for the exact negative triple
 relation. This criterion does not use a binary tree or a coordinate order. -/
@@ -89,7 +90,7 @@ theorem verticalColours_bound (B : I → Set V) (p : V → V → C)
     (hInside : ∀ j, ∀ x ∈ B j, ∀ y ∈ B j, x < y → p y x = q j)
     {j : I} {z : V} (hz : z ∈ B j) :
     #(verticalColours p (⋃ i, B i) z) ≤ #(Iio j : Set I) + 1 := by
-  let f : (Iio j : Set I) → C := fun i => e i.val j
+  let f : ↥(Iio j : Set I) → C := fun i => e i.val j
   have hsub : verticalColours p (⋃ i, B i) z ⊆ insert (q j) (Set.range f) := by
     rintro c ⟨x,⟨hx,hxz⟩,rfl⟩
     obtain ⟨i,hi⟩ := Set.mem_iUnion.mp hx
