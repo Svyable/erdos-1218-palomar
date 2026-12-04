@@ -6,3 +6,5 @@ public import Erdos1218.CofinalityLift
 public import Erdos1218.PairBridge
 public import Erdos1218.DeltaObstruction
 public import Erdos1218.PairCanonization
+public import Erdos1218.FirstDifference
+public import Erdos1218.SmallCofinality
