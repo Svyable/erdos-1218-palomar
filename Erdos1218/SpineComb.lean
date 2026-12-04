@@ -43,7 +43,7 @@ theorem flipBranch_injective (x : Lex (A → Bool)) : Function.Injective (flipBr
   by_contra hab
   have he := congrArg (fun y : Lex (A → Bool) => ofLex y a) h
   rw [flipBranch_at, flipBranch_off x hab] at he
-  cases ofLex x a <;> contradiction
+  cases hb : ofLex x a <;> simp [hb] at he
 
 /-- The first-difference characterization without having to specify the
 bits individually. The lexicographic order already determines their order. -/
