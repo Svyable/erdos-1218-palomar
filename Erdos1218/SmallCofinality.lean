@@ -54,7 +54,7 @@ theorem streamColour_no_triangle {I : Type} (f : I → ℕ → Bool)
   have ha := streamColour_bit_ne f h1
   have hb := streamColour_bit_ne f h2
   have hc := streamColour_bit_ne f h3
-  cases f i m <;> cases f j m <;> cases f k m <;> simp_all
+  cases hi : f i m <;> cases hj : f j m <;> cases hk : f k m <;> simp_all
 
 /-- An explicit zero-preserving injective encoding of the tagged colors. -/
 def tagCode : Option (ℕ × Bool) → ℕ
@@ -126,6 +126,8 @@ theorem negative_triples_of_small_blocks {A I : Type} [LinearOrder A]
     ¬ cardinalPartitionRel ((2 : Cardinal.{0}) ^ #A) 3 ω (targets κ 4) := by
   classical
   let V := Lex (A → Bool)
+  letI : LinearOrder V := inferInstanceAs (LinearOrder (Lex (A → Bool)))
+  letI : DecidableEq V := LinearOrder.toDecidableEq
   have hV : #V = (2 : Cardinal.{0}) ^ #A := by
     rw [show #V = #(A → Bool) from Cardinal.mk_congr ofLex]
     simp [Cardinal.mk_arrow]
@@ -150,7 +152,8 @@ theorem negative_triples_of_small_blocks {A I : Type} [LinearOrder A]
       · exact hz
     have hh := hhom {x,y,z} hs hsub
     change natColour (tagCode (sortedTripleRule c {x,y,z})) = i at hh
-    rwa [sortedTripleRule_eq c hxy hyz] at hh
+    erw [sortedTripleRule_eq c hxy hyz] at hh
+    exact hh
   by_cases hi : typein (α := (ω : Ordinal.{0}).ToType) (· < ·) i = 0
   · have hcard : #H = κ := by simpa [targets, hi] using hH
     have hn : ∃ x ∈ H, ∃ y ∈ H, x < y := by
@@ -194,6 +197,7 @@ theorem negative_triples_of_small_blocks {A I : Type} [LinearOrder A]
         subst n
         have hzero := (taggedColour_eq_some hc).1
         have hn := (taggedColour_eq_none d _ _).2 hzero
+        change c w x y = none at hn
         rw [hc] at hn
         contradiction
       exact deltaTriple_no_positive_quadruple d
@@ -228,7 +232,7 @@ theorem negative_triples_of_small_cofinality (κ : Cardinal.{0})
     have hbound : #(Iic i.val : Set A) < κ := by
       have h := Cardinal.mk_Iic_lt i.val
         (by rw [hA, type_toType])
-        (by rwa [hA])
+        (by rw [hA]; exact hκ.aleph0_le)
       simpa only [hA] using h
     exact (Cardinal.mk_le_mk_of_subset hsub).trans_lt hbound
   have h := negative_triples_of_small_blocks hκ.aleph0_le p f f.injective hsmall
