@@ -34,12 +34,17 @@ theorem streamColourOf_none {I P : Type} [LinearOrder P] [WellFoundedLT P] [None
   classical
   rcases lt_trichotomy (f i) (f j) with h | h | h
   · have hne : i ≠ j := fun he => h.ne (congrArg f he)
-    simp [streamColourOf,h,hne]
+    unfold streamColourOf
+    rw [if_pos h]
+    simp [hne]
   · have he := hf h
     subst j
-    simp [streamColourOf]
+    unfold streamColourOf
+    rw [if_neg (lt_irrefl _), if_neg (lt_irrefl _)]
   · have hne : i ≠ j := fun he => h.ne' (congrArg f he)
-    simp [streamColourOf,h,not_lt_of_gt h,hne]
+    unfold streamColourOf
+    rw [if_neg (not_lt_of_gt h), if_pos h]
+    simp [hne]
 
 theorem streamColourOf_some_ne {I P : Type} [LinearOrder P] [WellFoundedLT P] [Nonempty P]
     {f : I → Lex (P → Bool)} {i j : I} {n : P} (h : streamColourOf f i j = some n) :
@@ -216,8 +221,9 @@ theorem exists_tag_encoding (P : Type) (hP : ℵ₀ ≤ #P) (zero : P) :
   classical
   have htwo : (2 : Cardinal.{0}) ≤ #P := (show (2 : Cardinal.{0}) ≤ ℵ₀ by simp).trans hP
   have hc : #(Option (P × Bool)) = #P := by
-    rw [Cardinal.mk_option,Cardinal.mk_prod,Cardinal.mk_bool,
-      Cardinal.mul_eq_left hP htwo (by norm_num)]
+    rw [Cardinal.mk_option,Cardinal.mk_prod,Cardinal.mk_bool]
+    simp only [Cardinal.lift_id]
+    rw [Cardinal.mul_eq_left hP htwo (by norm_num)]
     exact Cardinal.add_one_of_aleph0_le hP
   let e : Option (P × Bool) ≃ P := (Cardinal.eq.mp hc).some
   refine ⟨e.trans (Equiv.swap (e none) zero),?_⟩
