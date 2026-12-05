@@ -1,92 +1,121 @@
-# Obstruction to the bounded-common-zero-neighborhood route for 1218
+# A direct obstruction to Theorem A′ (color-transcript tree)
 
-**Status:** paper proof candidate, not Lean-checked, not independently reviewed,
-and no priority claim. Developed from the supplied December 5 research note
-TRIPLE-1218-ROUTES.md, Section 5, and the free-transversal lemma from the
-1168 development. This does not decide Erdős 1218.
+**Status:** paper proof candidate, not yet kernel-checked or independently
+reviewed. No priority claim. This is a stronger and shorter replacement for
+the original free-transversal argument in this PR. It does not resolve 1218.
 
-## Claim
+## Theorem (candidate)
 
-Let κ be an infinite strong limit cardinal, let ρ be infinite, set
-τ = (2^aleph_0)^+, μ = max(τ,ρ), and ν = μ^{++}. Assume 2^ν < cf κ.
-There is no coloring c : [κ]^2 → ω satisfying both:
+Let κ be an infinite initial ordinal and ρ an infinite cardinal, identified
+with its initial ordinal. Assume 2^ρ < cf κ. If c : [κ]^2 → ω has no
+positive monochromatic triangle, then some zero-homogeneous W ⊆ κ of
+order type ρ has an unbounded common zero-neighborhood strictly above
+sup W. In particular, conditions (i) and (ii_ρ) in Theorem A′ of the
+December 5 research bundle are incompatible under its own hypotheses.
 
-1. Every positive color is triangle-free.
-2. For every zero-homogeneous subset W of order type ρ, the common
-   zero-neighborhood above sup W is bounded in κ.
-
-For the corrected 1218 parameters κ = aleph_(omega_(omega+1)) under GCH,
-cf κ = aleph_(omega+1). For any admissible infinite ρ with 2^ρ < cf κ,
-ρ = aleph_n for some finite n, τ = aleph_2, and 2^ν is a finite aleph.
-Consequently the additional hypothesis holds. The boundedness property
-proposed in Theorem A′ cannot be satisfied at those parameters, even by
-non-block colorings.
+No strong-limit hypothesis, GCH, Erdős–Rado theorem, or free-transversal
+lemma is needed.
 
 ## Proof
 
-Use the usual ZFC pair Erdős–Rado theorem
-(2^χ)^+ → (χ^+)^2_χ for every infinite χ. In particular, no all-positive
-subset of size τ can exist for c: applying the theorem with χ = aleph_0
-would give a positive monochromatic triangle.
+Put θ = ρ^+, a regular cardinal. Consider the tree of all color transcripts
+s : α → ω for α < θ. The cardinality of this tree is at most
 
-Step 1. Every tail of κ contains a zero-homogeneous set of size ν.
-Indeed (2^ν)^+ ≤ κ, the tail has cardinality κ, and the countably many
-colors are at most ν. Apply Erdős–Rado at ν, then take a ν-sized subset
-of the homogeneous set of size ν^+. Positive colors cannot occur, by (1).
+    θ · 2^ρ = 2^ρ,
 
-Step 2. If W is any zero-homogeneous set of size ν, there is a bound
-b(W) < κ above every element of W such that for every x > b(W),
-the set {w ∈ W : c({w,x}) = 0} has cardinality < ρ.
+since |α| ≤ ρ for every α < θ, ω^|α| ≤ 2^ρ, and θ ≤ 2^ρ.
+This bound counts all potential transcripts, not only realized ones.
 
-Since ν < cf κ, W is bounded. There are at most 2^ν subsets of W of
-order type ρ. Each of their common zero-neighborhoods above its supremum
-has a bound by (2). The supremum of those bounds and of W is below κ
-because 2^ν < cf κ. If a later x had at least ρ zero-neighbors in W,
-the first ρ of those neighbors in the inherited ordinal order would
-contradict its bound. Increase the bound if necessary to obtain b(W).
+Construct a family A_s ⊆ κ by transfinite recursion on transcript length.
+Set A_empty = κ. For a nonempty A_s let p_s = min A_s, its pivot. At
+successors put
 
-Step 3. Recursively choose zero-homogeneous sets W_i of size ν for i < τ,
-with each W_i above all b(W_j) for j < i. This is possible by Step 1
-since τ < cf κ. In particular the W_i are pairwise disjoint.
+    A_(s⌢n) = {x ∈ A_s : p_s < x and c({p_s,x}) = n}.
 
-On V = union_i W_i define back(x), for x ∈ W_i, to consist of its
-zero-neighbors in the earlier W_j (j < i). By Step 2,
-|back(x)| ≤ τ · ρ ≤ μ. There are τ ≤ μ requirements W_i, each of size
-ν = μ^{++} > μ^+.
+All children of an empty set are empty. For a limit-length transcript s,
+let A_s be the intersection of the A_(s restricted to α) for α < dom s.
+These definitions make the sets decrease under extension. Along any
+realized path, pivots are strictly increasing.
 
-Step 4. Apply the free-transversal lemma
-Erdos1218.EHR.exists_free_transversal from the 1168 proof:
-for a family of at most μ sets each of size > μ^+, and back sets of size
-at most μ, there is a set T meeting every family member such that no
-two distinct elements of T are related by back. (Its Lean proof has
-been built with standard axioms.) Choose x_i ∈ T ∩ W_i for i < τ.
-Disjointness gives a set of size τ. For i < j, x_i is not in back(x_j),
-so c({x_i,x_j}) is positive. This contradicts the initial
-Erdős–Rado consequence. QED.
+Assume, toward a contradiction, the boundedness property (ii_ρ): every
+zero-homogeneous W of order type ρ has bounded common zero-neighborhood
+above sup W.
 
-## Interpretation and next checks
+There are at most 2^ρ pivots and at most 2^ρ bounded A_s. For each bounded
+A_s choose an ordinal b_s < κ bounding all its elements. Since
+2^ρ < cf κ, a single b < κ bounds all pivots and all these bounds.
+Choose x ∈ κ with b < x. Such an x exists since κ is a limit ordinal.
 
-This obstruction only rules out the sufficient condition in Theorem A′;
-it is not a converse to that theorem, does not rule out all lexicographic
-stepping-up, and does not decide the original triple relation. It also
-does not automatically apply to colorings of actual splitting nodes rather
-than just their heights.
+For each α < θ recursively follow the unique transcript of length α
+containing x. At a successor, the pivot p_α of A_s is ≤ b < x, so take
+the next color n_α = c({p_α,x}). At a limit, x belongs to the intersection
+by construction. Every set on this path is unbounded, as x lies above
+the bound chosen for every bounded A_s. Every pivot is distinct from x.
 
-Formalization plan:
-- Formalize the abstract cross-block free-transversal obstruction first
-  with the two positive partition relations stated as explicit hypotheses.
-- Discharge those hypotheses from a genuine Lean formalization of pair
-  Erdős–Rado, not from an open/sorry statement.
-- Establish the ordinal-vs-cardinality subset selection, boundedness
-  via cofinality, and recursion on τ; check the precise GCH specialization.
-- Use a new Challenge and Solution only after checking whether this
-  observation is already known. Keep the existing 1218 Palomar entry
-  and the corrected open statement unchanged.
+For α < β < θ, the successor condition at α gives
 
-References:
-- [Erdős–Rado theorem](https://en.wikipedia.org/wiki/Erd%C5%91s%E2%80%93Rado_theorem).
-- [1168 free-transversal implementation](https://github.com/Svyable/erdos-1168/blob/d196783782780bfaf9b97e8a1849bda368b471ca/Erdos1218/EHR1168.lean).
-- [Erdős 1218](https://www.erdosproblems.com/1218).
-- Supplied research bundle research-1218-gch.bundle, head
-  851a2fb4f4fc50ed2b1a6d25e05bc2d6030fe11d, Section 5 of
-  research/TRIPLE-1218-ROUTES.md.
+    p_α < p_β < x,   c({p_α,p_β}) = c({p_α,x}) = n_α.
+
+If n_α = n_β > 0, then p_α, p_β, x form a positive monochromatic
+triangle, contrary to hypothesis. Thus the map α ↦ n_α is injective
+on the indices where n_α > 0. There are at most countably many such
+indices. Since θ = ρ^+ is uncountable and regular, the set of zero indices
+has cardinality θ. Take its first ρ indices, a subset J of order type ρ.
+Regularity of θ gives β < θ with α < β for all α ∈ J and β+1 < θ.
+
+Then W = {p_α : α ∈ J} has order type ρ, because the pivot sequence is
+strictly increasing. It is zero-homogeneous. Every y in the candidate
+set A_s at stage β+1 belongs to all the successor sets at stages
+α+1 for α ∈ J. Consequently c({p_α,y}) = n_α = 0 for all α ∈ J.
+Also y > p_β ≥ sup W. Hence that entire A_s is contained in the
+common zero-neighborhood of W strictly above sup W. This contradicts
+(ii_ρ), because the path's candidate sets are unbounded.
+
+Therefore (ii_ρ) fails. QED.
+
+## Consequences and limitations
+
+* For κ = aleph_(omega_(omega+1)) under GCH and ρ = aleph_n, n finite,
+  the condition 2^ρ < cf κ holds, so this directly eliminates all
+  of the proposed height-colorings.
+* Theorem A′ remains a valid conditional statement if its proof is
+  correct, but its hypotheses are impossible. It cannot settle 1218.
+* This is not an obstruction to arbitrary lexicographic stepping-up:
+  the bounded-neighborhood condition was sufficient, not proved necessary.
+  In particular, it says nothing definitive about a node-dependent
+  coloring of comparable splitting nodes, where the triangle condition
+  may apply only to compatible triples.
+* The construction actually shows that the failure of the boundedness
+  condition is a general structural consequence of the triangle-free
+  hypothesis and large cofinality, not a peculiarity of block lifts.
+* Do not infer independence of 1218 from the obstruction, or claim
+  this is a new theorem until the partition-calculus literature has
+  been checked.
+
+## Lean decomposition
+
+1. Define a transcript as (α : Iio ρ^+.ord) paired with a function
+   α.ToType → ℕ. Prove its cardinality is ≤ 2^ρ, including the empty
+   transcript and limit lengths.
+2. Define candidate sets by well-founded recursion on transcript length:
+   the empty case, successor child, and limit intersections. Prove
+   nesting, pivot minimality, strict growth, and the coloring invariant.
+3. Use 2^ρ < cf κ to pick x above all pivots and above bounds for all
+   bounded candidate sets. Construct its unique path by recursion.
+4. Prove injectivity of positive colors on the path. Use regularity of
+   ρ^+ to extract a bounded set of zero indices of order type ρ.
+5. Transport the order type to the pivots and show the later candidate
+   set contradicts boundedness.
+
+This direct proof supersedes the longer free-transversal proof as the
+primary formalization target. That proof is retained separately as a
+useful cross-block lemma, with its stronger assumptions and dependencies
+explicitly identified.
+
+## Sources
+
+- Supplied research bundle, head 851a2fb4f4fc50ed2b1a6d25e05bc2d6030fe11d,
+  research/TRIPLE-1218-ROUTES.md, §5 (condition (ii_ρ)).
+- [Erdős Problem 1218](https://www.erdosproblems.com/1218).
+- Compare the classical Erdős–Rado tree/end-homogeneous-sequence
+  method; priority and exact published variants remain to be investigated.
