@@ -7,3 +7,4 @@ public import Erdos1218.ShiftGraph
 public import Erdos1218.RankMap
 public import Erdos1218.TwoEnded
 public import Erdos1218.BlockChoice
+public import Erdos1218.TranscriptObstruction
