@@ -83,6 +83,55 @@ theorem upperRankRule_no_four (p : V → V → C) (c : C → C → ℕ)
     (h3 : upperRankRule p c w y z = n) : False :=
   hTri (p w x) (p w y) (p w z) n hn h1 h2 h3
 
+/-- Cross-group compression: every row is constant on each other
+group, and each individual group is small. The number of groups
+is also small. This obstructs full row rank even when the global
+profile space and the nominal target palette are huge. -/
+theorem not_fullUpperRank_of_group_profiles {I : Type} {κ : Cardinal.{0}}
+    (p : V → V → C) (H : Set V) (hH : #H = κ) (hκ : ℵ₀ ≤ κ)
+    (g : V → I) (hI : #I < κ)
+    (hgroup : ∀ i : I, #({y | y ∈ H ∧ g y = i} : Set V) < κ)
+    (q : V → I → C)
+    (hcross : ∀ x ∈ H, ∀ y ∈ H, g x ≠ g y → p x y = q x (g y)) :
+    ¬ FullUpperRank p κ := by
+  apply not_fullUpperRank_of_small_rows p H hH
+  intro x hx
+  let B : Set V := {y | y ∈ H ∧ g y = g x}
+  let S : Set C := (p x '' B) ∪ Set.range (q x)
+  have hB : #(p x '' B) < κ := Cardinal.mk_image_le.trans_lt (hgroup (g x))
+  have hQ : #(Set.range (q x)) < κ := Cardinal.mk_range_le.trans_lt hI
+  refine ⟨S, (Cardinal.mk_union_le _ _).trans_lt
+    (Cardinal.add_lt_of_lt hκ hB hQ), ?_⟩
+  intro y hy _
+  by_cases he : g y = g x
+  · exact Or.inl ⟨y, ⟨hy,he⟩, rfl⟩
+  · exact Or.inr ⟨g y, (hcross x hx y hy (Ne.symm he)).symm⟩
+
+/-- The weaker target-specific condition asks for a positive edge
+in a row image, not a full-sized image. It is sufficient without
+any cardinal arithmetic or FullUpperRank hypothesis. -/
+theorem upperRankRule_hits_of_row_edge {κ : Cardinal.{0}}
+    (p : V → V → C) (c : C → C → ℕ)
+    (hsym : ∀ a b, c a b = c b a)
+    (hrow : ∀ H : Set V, #H = κ → ∃ x ∈ H,
+      ∃ a ∈ upperRankImage p H x, ∃ b ∈ upperRankImage p H x,
+        a ≠ b ∧ c a b ≠ 0)
+    (H : Set V) (hH : #H = κ) :
+    ∃ x ∈ H, ∃ y ∈ H, ∃ z ∈ H, x < y ∧ y < z ∧
+      upperRankRule p c x y z ≠ 0 := by
+  obtain ⟨x,hx,a,ha,b,hb,hab,hpos⟩ := hrow H hH
+  obtain ⟨y,hy,rfl⟩ := ha
+  obtain ⟨z,hz,rfl⟩ := hb
+  have hne : y ≠ z := fun he => hab (congrArg (p x) he)
+  rcases lt_or_gt_of_ne hne with hlt | hgt
+  · exact ⟨x,hx,y,hy.1,z,hz.1,hy.2,hlt,hpos⟩
+  · refine ⟨x,hx,z,hz.1,y,hy.1,hz.2,hgt,?_⟩
+    unfold upperRankRule
+    rw [hsym]
+    exact hpos
+
+#print axioms not_fullUpperRank_of_group_profiles
+#print axioms upperRankRule_hits_of_row_edge
 #print axioms not_fullUpperRank_of_small_rows
 #print axioms upperRankRule_hits
 #print axioms upperRankRule_no_four
