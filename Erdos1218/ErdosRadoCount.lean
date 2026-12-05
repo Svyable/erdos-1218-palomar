@@ -63,37 +63,39 @@ theorem erNode_eq_of_indexed_profile (c : A → A → C) {a b : A}
     (hh : erHeight c a = erHeight c b)
     (hp : ∀ x ∈ erPredecessors c a, ∀ y ∈ erPredecessors c b,
       erHeight c x = erHeight c y → c x a = c y b) : a = b := by
-  induction a using wellFounded_lt.induction generalizing b with
-  | h a ih =>
-    have hmatch (x : A) (hx : x ∈ erPredecessors c a)
-        (y : A) (hy : y ∈ erPredecessors c b)
-        (he : erHeight c x = erHeight c y) : x = y := by
-      apply ih x (erPred_lt hx) he
-      intro u hu v hv huv
-      have hua := erPred_trans hu hx
-      have hvb := erPred_trans hv hy
-      exact (erPred_color hx hu).trans
-        ((hp u hua v hvb huv).trans (erPred_color hy hv).symm)
-    have hP : erPredecessors c a = erPredecessors c b := by
-      ext x
-      constructor
-      · intro hx
-        have hlt := erHeight_lt hx
-        rw [hh] at hlt
-        obtain ⟨y,hy,he⟩ := erHeight_surj hlt
-        rw [hmatch x hx y hy he.symm]
-        exact hy
-      · intro hx
-        have hlt := erHeight_lt hx
-        rw [← hh] at hlt
-        obtain ⟨y,hy,he⟩ := erHeight_surj hlt
-        rw [← hmatch y hy x hx he]
-        exact hy
-    apply erPred_profile_injective hP
-    intro x hx
-    have hy := hx
-    rw [hP] at hy
-    exact hp x hx x hy rfl
+  revert b
+  let wf : WellFounded (fun x y : A => x < y) := wellFounded_lt
+  refine wf.induction a ?_
+  intro a ih b hh hp
+  have hmatch (x : A) (hx : x ∈ erPredecessors c a)
+      (y : A) (hy : y ∈ erPredecessors c b)
+      (he : erHeight c x = erHeight c y) : x = y := by
+    apply ih x (erPred_lt hx) he
+    intro u hu v hv huv
+    have hua := erPred_trans hu hx
+    have hvb := erPred_trans hv hy
+    exact (erPred_color hx hu).trans
+      ((hp u hua v hvb huv).trans (erPred_color hy hv).symm)
+  have hP : erPredecessors c a = erPredecessors c b := by
+    ext x
+    constructor
+    · intro hx
+      have hlt := erHeight_lt hx
+      rw [hh] at hlt
+      obtain ⟨y,hy,he⟩ := erHeight_surj hlt
+      rw [hmatch x hx y hy he.symm]
+      exact hy
+    · intro hx
+      have hlt := erHeight_lt hx
+      rw [← hh] at hlt
+      obtain ⟨y,hy,he⟩ := erHeight_surj hlt
+      rw [← hmatch y hy x hx he]
+      exact hy
+  apply erPred_profile_injective hP
+  intro x hx
+  have hy := hx
+  rw [hP] at hy
+  exact hp x hx x hy rfl
 
 /-- The color word at a fixed level. Its domain is small even though
 the type of all ordinals is in a higher universe. -/
