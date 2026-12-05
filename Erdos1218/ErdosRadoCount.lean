@@ -65,7 +65,9 @@ theorem erNode_eq_of_indexed_profile (c : A → A → C) {a b : A}
       erHeight c x = erHeight c y → c x a = c y b) : a = b := by
   revert b
   let wf : WellFounded (fun x y : A => x < y) := wellFounded_lt
-  refine wf.induction a ?_
+  refine wf.induction (C := fun a => ∀ {b : A}, erHeight c a = erHeight c b →
+    (∀ x ∈ erPredecessors c a, ∀ y ∈ erPredecessors c b,
+      erHeight c x = erHeight c y → c x a = c y b) → a = b) a ?_
   intro a ih b hh hp
   have hmatch (x : A) (hx : x ∈ erPredecessors c a)
       (y : A) (hy : y ∈ erPredecessors c b)
@@ -174,19 +176,12 @@ theorem erTree_card_le (c : A → A → C) {κ : Cardinal.{0}} (hκ : ℵ₀ ≤
     exact Cardinal.mul_eq_left hκ le_rfl (aleph0_pos.trans_le hκ).ne'
   exact hle.trans_eq hcard
 
-/-- Positive pair theorem at a strong-limit target. The ambient set
-may have any well-order and cardinality strictly above κ. -/
-theorem erdosRado_strongLimit_pairs (c : A → A → C) {κ : Cardinal.{0}}
-    (hκ : κ.IsStrongLimit) (hA : κ < #A) (hC : #C < κ.ord.cof)
-    (hCsmall : #C < κ) :
-    ∃ H : Set A, ∃ v : C, #H = κ ∧
-      ∀ x ∈ H, ∀ y ∈ H, x < y → c x y = v := by
-  by_contra hbad
-  have hpred (a : A) : #(erPredecessors c a) < κ := by
-    by_contra! hlarge
-    obtain ⟨H,v,hH,hhom⟩ :=
-      homogeneous_of_large_predecessors c a hκ.aleph0_le hC hlarge
-    exact hbad ⟨H,v,hH,hhom⟩
+/-- The cardinal counting step produces a long predecessor chain with
+no small-cofinality requirement on the palette. -/
+theorem exists_large_erPredecessors (c : A → A → C) {κ : Cardinal.{0}}
+    (hκ : κ.IsStrongLimit) (hA : κ < #A) (hCsmall : #C < κ) :
+    ∃ a : A, κ ≤ #(erPredecessors c a) := by
+  by_contra! hpred
   have hheight (a : A) : erHeight c a < κ.ord := by
     apply Cardinal.lt_ord.mpr
     rw [erHeight_card]
@@ -200,12 +195,52 @@ theorem erdosRado_strongLimit_pairs (c : A → A → C) {κ : Cardinal.{0}}
     exact ((erLevel_card_le c h).trans hpow).trans (hκ.isStrongPrelimit hsmall).le
   exact (not_le_of_gt hA) (erTree_card_le c hκ.aleph0_le hheight hlevel)
 
+/-- Retain the end-homogeneous conclusion before applying pigeonhole.
+The palette can be as large as any cardinal strictly below κ. -/
+theorem erdosRado_strongLimit_endHom (c : A → A → C) {κ : Cardinal.{0}}
+    (hκ : κ.IsStrongLimit) (hA : κ < #A) (hCsmall : #C < κ) :
+    ∃ H : Set A, #H = κ ∧
+      ∀ x ∈ H, ∀ y ∈ H, ∀ z ∈ H, x < y → x < z → c x y = c x z := by
+  obtain ⟨a,ha⟩ := exists_large_erPredecessors c hκ hA hCsmall
+  obtain ⟨H,hsub,hH⟩ := Cardinal.le_mk_iff_exists_subset.mp ha
+  refine ⟨H,hH,?_⟩
+  intro x hx y hy z hz hxy hxz
+  exact (erPred_chain_color (hsub hx) (hsub hy) hxy).trans
+    (erPred_chain_color (hsub hx) (hsub hz) hxz).symm
+
+/-- Positive pair theorem at a strong-limit target. The ambient set
+may have any well-order and cardinality strictly above κ. -/
+theorem erdosRado_strongLimit_pairs (c : A → A → C) {κ : Cardinal.{0}}
+    (hκ : κ.IsStrongLimit) (hA : κ < #A) (hC : #C < κ.ord.cof)
+    (hCsmall : #C < κ) :
+    ∃ H : Set A, ∃ v : C, #H = κ ∧
+      ∀ x ∈ H, ∀ y ∈ H, x < y → c x y = v := by
+  obtain ⟨a,ha⟩ := exists_large_erPredecessors c hκ hA hCsmall
+  exact homogeneous_of_large_predecessors c a hκ.aleph0_le hC ha
+
+/-- An upper-link labeling with fewer than κ labels forces a zero
+triple family of cardinality κ. No restriction on the triple palette
+or positive homogeneous sets is needed for this implication. -/
+theorem zero_triples_of_upper_link_labels {κ : Cardinal.{0}}
+    (hκ : κ.IsStrongLimit) (hA : κ < #A) (hC : #C < κ)
+    (d : A → A → A → ℕ) (p : A → A → C)
+    (hzero : ∀ x y z : A, x < y → y < z → p x y = p x z → d x y z = 0) :
+    ∃ H : Set A, #H = κ ∧
+      ∀ x ∈ H, ∀ y ∈ H, ∀ z ∈ H, x < y → y < z → d x y z = 0 := by
+  obtain ⟨H,hH,hEnd⟩ := erdosRado_strongLimit_endHom p hκ hA hC
+  refine ⟨H,hH,?_⟩
+  intro x hx y hy z hz hxy hyz
+  exact hzero x y z hxy hyz (hEnd x hx y hy z hz hxy (hxy.trans hyz))
+
 end ERCount
 
 #print axioms erHeight_eq_typein
 #print axioms erNode_eq_of_indexed_profile
 #print axioms erLevelCode_injective
 #print axioms erTree_card_le
+#print axioms exists_large_erPredecessors
+#print axioms erdosRado_strongLimit_endHom
 #print axioms erdosRado_strongLimit_pairs
+#print axioms zero_triples_of_upper_link_labels
 
 end Erdos1218.Research

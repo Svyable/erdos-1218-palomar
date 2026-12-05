@@ -79,7 +79,7 @@ theorem exists_thin_zero_end_rule {κ : Cardinal.{0}}
     have hf : Function.Injective f := by
       intro x y he
       apply Subtype.ext
-      exact congrArg Subtype.val ((e z).injective he)
+      exact congrArg (fun t : ↥(Iio z : Set V) => t.val) ((e z).injective he)
     have hT : #(Set.range f) = κ := (Cardinal.mk_range_eq f hf).trans hS
     apply hc
     apply Or.inl
@@ -142,7 +142,7 @@ theorem exists_thin_zero_successor_rule (κ : Cardinal.{0})
   let V := (Order.succ κ).ord.ToType
   have he (z : V) : #(Iio z : Set V) ≤ #κ.ord.ToType := by
     rw [Cardinal.mk_ord_toType]
-    exact Cardinal.lt_succ_iff.mp (Cardinal.mk_Iio_toType_ord_lt z)
+    exact Order.lt_succ_iff.mp (Cardinal.mk_Iio_toType_ord_lt z)
   let e (z : V) : ↥(Iio z : Set V) ↪ κ.ord.ToType :=
     ((Cardinal.le_def _ _).mp (he z)).some
   obtain ⟨d,htri,hthin⟩ := exists_thin_zero_end_rule hPair e

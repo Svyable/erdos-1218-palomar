@@ -50,7 +50,8 @@ theorem erPred_trans {c : A → A → C} {a b z : A}
     (hab : erPred c a b) (hbz : erPred c b z) : erPred c a z := by
   revert b z
   let wf : WellFounded (fun x y : A => x < y) := wellFounded_lt
-  refine wf.induction a ?_
+  refine wf.induction (C := fun a => ∀ {b z : A}, erPred c a b → erPred c b z →
+    erPred c a z) a ?_
   intro a ih b z hab hbz
   refine (erPred_iff c a z).mpr ⟨(erPred_lt hab).trans (erPred_lt hbz),?_⟩
   intro x hx hxa
@@ -63,7 +64,8 @@ theorem erPred_of_common {c : A → A → C} {a b z : A}
     erPred c a b := by
   revert b z
   let wf : WellFounded (fun x y : A => x < y) := wellFounded_lt
-  refine wf.induction a ?_
+  refine wf.induction (C := fun a => ∀ {b z : A}, a < b → erPred c a z →
+    erPred c b z → erPred c a b) a ?_
   intro a ih b z hab haz hbz
   refine (erPred_iff c a b).mpr ⟨hab,?_⟩
   intro x hx hxa
