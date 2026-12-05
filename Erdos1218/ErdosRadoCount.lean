@@ -66,38 +66,38 @@ theorem erNode_eq_of_indexed_profile (c : A → A → C) {a b : A}
   have aux (a : A) : ∀ (b : A), erHeight c a = erHeight c b →
       (∀ x ∈ erPredecessors c a, ∀ y ∈ erPredecessors c b,
         erHeight c x = erHeight c y → c x a = c y b) → a = b := by
-    let wf : WellFounded (fun x y : A => x < y) := wellFounded_lt
-    refine wf.induction a ?_
-    intro a ih b hh hp
-    have hmatch (x : A) (hx : x ∈ erPredecessors c a)
-        (y : A) (hy : y ∈ erPredecessors c b)
-        (he : erHeight c x = erHeight c y) : x = y := by
-      apply ih x (erPred_lt hx) y he
-      intro u hu v hv huv
-      have hua := erPred_trans hu hx
-      have hvb := erPred_trans hv hy
-      exact (erPred_color hx hu).trans
-        ((hp u hua v hvb huv).trans (erPred_color hy hv).symm)
-    have hP : erPredecessors c a = erPredecessors c b := by
-      ext x
-      constructor
-      · intro hx
-        have hlt := erHeight_lt hx
-        rw [hh] at hlt
-        obtain ⟨y,hy,he⟩ := erHeight_surj hlt
-        rw [hmatch x hx y hy he.symm]
-        exact hy
-      · intro hx
-        have hlt := erHeight_lt hx
-        rw [← hh] at hlt
-        obtain ⟨y,hy,he⟩ := erHeight_surj hlt
-        rw [← hmatch y hy x hx he]
-        exact hy
-    apply erPred_profile_injective hP
-    intro x hx
-    have hy := hx
-    rw [hP] at hy
-    exact hp x hx x hy rfl
+    induction a using (wellFounded_lt (α := A)).induction with
+    | h a ih =>
+      intro b hh hp
+      have hmatch (x : A) (hx : x ∈ erPredecessors c a)
+          (y : A) (hy : y ∈ erPredecessors c b)
+          (he : erHeight c x = erHeight c y) : x = y := by
+        apply ih x (erPred_lt hx) y he
+        intro u hu v hv huv
+        have hua := erPred_trans hu hx
+        have hvb := erPred_trans hv hy
+        exact (erPred_color hx hu).trans
+          ((hp u hua v hvb huv).trans (erPred_color hy hv).symm)
+      have hP : erPredecessors c a = erPredecessors c b := by
+        ext x
+        constructor
+        · intro hx
+          have hlt := erHeight_lt hx
+          rw [hh] at hlt
+          obtain ⟨y,hy,he⟩ := erHeight_surj hlt
+          rw [hmatch x hx y hy he.symm]
+          exact hy
+        · intro hx
+          have hlt := erHeight_lt hx
+          rw [← hh] at hlt
+          obtain ⟨y,hy,he⟩ := erHeight_surj hlt
+          rw [← hmatch y hy x hx he]
+          exact hy
+      apply erPred_profile_injective hP
+      intro x hx
+      have hy := hx
+      rw [hP] at hy
+      exact hp x hx x hy rfl
   exact aux a b hh hp
 
 /-- The color word at a fixed level. Its domain is small even though
@@ -137,7 +137,7 @@ theorem erLevelCode_injective (c : A → A → C) (h : Ordinal.{0}) :
   exact h1.symm.trans ((congrFun he i).trans h2)
 
 theorem erLevel_card_le (c : A → A → C) (h : Ordinal.{0}) :
-    #({a : A | erHeight c a = h} : Set A) ≤ #C ^ h.card := by
+    #({a : A // erHeight c a = h}) ≤ #C ^ h.card := by
   have hle := Cardinal.mk_le_of_injective (erLevelCode_injective c h)
   simpa only [Cardinal.mk_arrow,Cardinal.lift_id,Cardinal.mk_toType] using hle
 
@@ -145,7 +145,7 @@ theorem erLevel_card_le (c : A → A → C) (h : Ordinal.{0}) :
 the initial ordinal κ, then the entire tree has cardinality at most κ. -/
 theorem erTree_card_le (c : A → A → C) {κ : Cardinal.{0}} (hκ : ℵ₀ ≤ κ)
     (hHeight : ∀ a, erHeight c a < κ.ord)
-    (hLevel : ∀ h < κ.ord, #({a : A | erHeight c a = h} : Set A) ≤ κ) :
+    (hLevel : ∀ h < κ.ord, #({a : A // erHeight c a = h}) ≤ κ) :
     #A ≤ κ := by
   classical
   let I := κ.ord.ToType
@@ -157,7 +157,11 @@ theorem erTree_card_le (c : A → A → C) {κ : Cardinal.{0}} (hκ : ℵ₀ ≤
     exact hLevel _ (hrank i)
   let e (i : I) : D i ↪ I := ((Cardinal.le_def _ _).mp (hD i)).some
   have hex (a : A) : ∃ i : I, rank i = erHeight c a := by
-    exact typein_surj (α := I) (· < ·) (by simpa only [type_toType] using hHeight a)
+    have hlt : erHeight c a < typeLT I := by
+      change erHeight c a < typeLT κ.ord.ToType
+      rw [type_toType]
+      exact hHeight a
+    exact typein_surj (α := I) (· < ·) hlt
   let g (a : A) : Σ i : I, D i := ⟨(hex a).choose,⟨a,(hex a).choose_spec.symm⟩⟩
   have hg : Function.Injective g := by
     intro a b hh
@@ -188,7 +192,7 @@ theorem exists_large_erPredecessors (c : A → A → C) {κ : Cardinal.{0}}
     rw [erHeight_card]
     exact hpred a
   have hlevel (h : Ordinal.{0}) (hh : h < κ.ord) :
-      #({a : A | erHeight c a = h} : Set A) ≤ κ := by
+      #({a : A // erHeight c a = h}) ≤ κ := by
     have hpow : #C ^ h.card ≤ (2 : Cardinal.{0}) ^ (#C * h.card) := by
       rw [Cardinal.power_mul]
       exact Cardinal.power_le_power_right (Cardinal.cantor _).le
