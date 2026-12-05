@@ -26,7 +26,7 @@ universe u
 variable {V I : Type u} [LinearOrder V] [WellFoundedLT V]
     [LinearOrder I] [WellFoundedLT I]
 
-abbrev Prefix (I : Type u) [LT I] := Σ i : I, Iio i → ℕ
+abbrev Prefix (I : Type u) [Preorder I] : Type u := Σ i : I, Iio i → ℕ
 
 /-- Candidate vertices match the transcript of all earlier pivots. -/
 def candidates (c : Sym2 V → ℕ) (guide : V → I → ℕ)
@@ -41,7 +41,7 @@ noncomputable def pick (fallback : V) (A : Set V) : V := by
 theorem pick_mem (fallback : V) (A : Set V) (h : A.Nonempty) :
     pick fallback A ∈ A := by
   classical
-  rw [pick, dif_pos h]
+  rw [pick, dite_eq_left h]
   exact wellFounded_lt.min_mem A h
 
 noncomputable def pivot (c : Sym2 V → ℕ) (fallback : V)
@@ -62,27 +62,33 @@ theorem stage_eq_of_prefix (c : Sym2 V → ℕ) (fallback : V)
     (guide : V → I → ℕ) (n : I → ℕ) (i : I) :
     (∀ j, j < i → n j = guide (pivot c fallback guide j) j) →
     atStage c fallback (fun _ j => n j) i = atStage c fallback guide i := by
-  induction i using wellFounded_lt.induction with
-  | h i ih =>
-    intro hn
-    have hp (j : I) (hj : j < i) :
-        pivot c fallback (fun _ k => n k) j = pivot c fallback guide j := by
-      rw [pivot_eq, pivot_eq, ih j hj (fun k hk => hn k (hk.trans hj))]
-    ext y
-    change (∀ j, j < i → _) ↔ (∀ j, j < i → _)
-    constructor
-    · intro hy j hj
-      have h := hy j hj
-      rwa [hp j hj, hn j hj] at h
-    · intro hy j hj
-      rw [hp j hj, hn j hj]
-      exact hy j hj
+  let wf : WellFounded (fun a b : I => a < b) := wellFounded_lt
+  refine wf.induction i ?_
+  intro i ih hn
+  have hp (j : I) (hj : j < i) :
+      pivot c fallback (fun _ k => n k) j = pivot c fallback guide j := by
+    rw [pivot_eq c fallback (fun _ k => n k) j, pivot_eq c fallback guide j,
+      ih j hj (fun k hk => hn k (hk.trans hj))]
+  ext y
+  change (∀ j, j < i → _) ↔ (∀ j, j < i → _)
+  constructor
+  · intro hy j hj
+    have h := hy j hj
+    change pivot c fallback (fun _ k => n k) j < y ∧
+      c s(pivot c fallback (fun _ k => n k) j, y) = n j at h
+    rw [hp j hj, hn j hj] at h
+    exact h
+  · intro hy j hj
+    change pivot c fallback (fun _ k => n k) j < y ∧
+      c s(pivot c fallback (fun _ k => n k) j, y) = n j
+    rw [hp j hj, hn j hj]
+    exact hy j hj
 
 noncomputable def extend (t : Prefix I) (j : I) : ℕ := by
   classical
   exact if h : j < t.1 then t.2 ⟨j, h⟩ else 0
 
-def prefixOf (c : Sym2 V → ℕ) (fallback : V) (guide : V → I → ℕ)
+noncomputable def prefixOf (c : Sym2 V → ℕ) (fallback : V) (guide : V → I → ℕ)
     (i : I) : Prefix I :=
   ⟨i, fun j => guide (pivot c fallback guide j.1) j.1⟩
 
@@ -93,7 +99,7 @@ theorem canonical_stage_eq (c : Sym2 V → ℕ) (fallback : V)
   apply stage_eq_of_prefix
   intro j hj
   classical
-  simp only [extend, prefixOf, dif_pos hj]
+  simp only [extend, prefixOf, dite_eq_left hj]
 
 def UnboundedAbove (A : Set V) : Prop := ∀ b : V, ∃ y ∈ A, b < y
 
@@ -105,7 +111,7 @@ theorem le_boundOr (fallback : V) (A : Set V)
     (h : ∃ b : V, ∀ y ∈ A, y ≤ b) {y : V} (hy : y ∈ A) :
     y ≤ boundOr fallback A := by
   classical
-  rw [boundOr, dif_pos h]
+  rw [boundOr, dite_eq_left h]
   exact h.choose_spec y hy
 
 /-- If the set of all proper transcripts can be dominated, there is an
