@@ -179,12 +179,12 @@ theorem erdosRado_strongLimit_pairs (c : A → A → C) {κ : Cardinal.{0}}
     (hCsmall : #C < κ) :
     ∃ H : Set A, ∃ v : C, #H = κ ∧
       ∀ x ∈ H, ∀ y ∈ H, x < y → c x y = v := by
-  by_contra! hbad
+  by_contra hbad
   have hpred (a : A) : #(erPredecessors c a) < κ := by
     by_contra! hlarge
     obtain ⟨H,v,hH,hhom⟩ :=
       homogeneous_of_large_predecessors c a hκ.aleph0_le hC hlarge
-    exact hbad H v hH hhom
+    exact hbad ⟨H,v,hH,hhom⟩
   have hheight (a : A) : erHeight c a < κ.ord := by
     apply Cardinal.lt_ord.mpr
     rw [erHeight_card]
