@@ -48,30 +48,30 @@ theorem erPred_color {c : A → A → C} {a b x : A}
 
 theorem erPred_trans {c : A → A → C} {a b z : A}
     (hab : erPred c a b) (hbz : erPred c b z) : erPred c a z := by
-  revert b z
-  let wf : WellFounded (fun x y : A => x < y) := wellFounded_lt
-  refine wf.induction (C := fun a => ∀ {b z : A}, erPred c a b → erPred c b z →
-    erPred c a z) a ?_
-  intro a ih b z hab hbz
-  refine (erPred_iff c a z).mpr ⟨(erPred_lt hab).trans (erPred_lt hbz),?_⟩
-  intro x hx hxa
-  have hxb : erPred c x b := ih x hx hxa hab
-  exact (erPred_color hab hxa).trans (erPred_color hbz hxb)
+  have aux (a : A) : ∀ b z : A, erPred c a b → erPred c b z → erPred c a z := by
+    induction a using (wellFounded_lt (α := A)).induction with
+    | h a ih =>
+      intro b z hab hbz
+      refine (erPred_iff c a z).mpr ⟨(erPred_lt hab).trans (erPred_lt hbz),?_⟩
+      intro x hx hxa
+      have hxb : erPred c x b := ih x hx a b hxa hab
+      exact (erPred_color hab hxa).trans (erPred_color hbz hxb)
+  exact aux a b z hab hbz
 
 /-- The predecessors of a vertex form a chain in the tree order. -/
 theorem erPred_of_common {c : A → A → C} {a b z : A}
     (hab : a < b) (haz : erPred c a z) (hbz : erPred c b z) :
     erPred c a b := by
-  revert b z
-  let wf : WellFounded (fun x y : A => x < y) := wellFounded_lt
-  refine wf.induction (C := fun a => ∀ {b z : A}, a < b → erPred c a z →
-    erPred c b z → erPred c a b) a ?_
-  intro a ih b z hab haz hbz
-  refine (erPred_iff c a b).mpr ⟨hab,?_⟩
-  intro x hx hxa
-  have hxz := erPred_trans hxa haz
-  have hxb : erPred c x b := ih x hx (hx.trans hab) hxz hbz
-  exact (erPred_color haz hxa).trans (erPred_color hbz hxb).symm
+  have aux (a : A) : ∀ b z : A, a < b → erPred c a z → erPred c b z → erPred c a b := by
+    induction a using (wellFounded_lt (α := A)).induction with
+    | h a ih =>
+      intro b z hab haz hbz
+      refine (erPred_iff c a b).mpr ⟨hab,?_⟩
+      intro x hx hxa
+      have hxz := erPred_trans hxa haz
+      have hxb : erPred c x b := ih x hx b z (hx.trans hab) hxz hbz
+      exact (erPred_color haz hxa).trans (erPred_color hbz hxb).symm
+  exact aux a b z hab haz hbz
 
 def erPredecessors (c : A → A → C) (a : A) : Set A := {x | erPred c x a}
 
