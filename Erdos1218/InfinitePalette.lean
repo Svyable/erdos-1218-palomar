@@ -32,19 +32,19 @@ theorem streamColourOf_none {I P : Type} [LinearOrder P] [WellFoundedLT P] [None
     {f : I → Lex (P → Bool)} (hf : Function.Injective f) (i j : I) :
     streamColourOf f i j = none ↔ i = j := by
   classical
-  rcases lt_trichotomy (f i) (f j) with h | h | h
-  · have hne : i ≠ j := fun he => h.ne (congrArg f he)
-    unfold streamColourOf
-    rw [if_pos h]
+  unfold streamColourOf
+  split
+  · rename_i hlt
+    have hne : i ≠ j := fun he => hlt.ne (congrArg f he)
     simp [hne]
-  · have he := hf h
-    subst j
-    unfold streamColourOf
-    rw [if_neg (lt_irrefl _), if_neg (lt_irrefl _)]
-  · have hne : i ≠ j := fun he => h.ne' (congrArg f he)
-    unfold streamColourOf
-    rw [if_neg (not_lt_of_gt h), if_pos h]
-    simp [hne]
+  · rename_i hnlt
+    split
+    · rename_i hgt
+      have hne : i ≠ j := fun he => hgt.ne' (congrArg f he)
+      simp [hne]
+    · rename_i hngt
+      have he : i = j := hf (le_antisymm (le_of_not_gt hngt) (le_of_not_gt hnlt))
+      simp [he]
 
 theorem streamColourOf_some_ne {I P : Type} [LinearOrder P] [WellFoundedLT P] [Nonempty P]
     {f : I → Lex (P → Bool)} {i j : I} {n : P} (h : streamColourOf f i j = some n) :
