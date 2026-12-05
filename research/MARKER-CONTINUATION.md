@@ -67,7 +67,76 @@ each <κ, and constancy in other groups. It has no dependence on the
 particular binary construction or strong limit assumption. The
 marker construction itself remains on paper.
 
-## 2. Change of objective: target-specific positive-edge hitting
+## 2. Ordered refinement: one cross-group profile, and an exact edge test
+
+The construction admits a stronger thinning, assuming the ambient vertex
+order is a well-order, as it is on κ⁺. Use marker chunks in increasing
+order of their group index j in each block. For j<k the first η_i
+disagreements of any x∈H_j and y∈H_k lie wholly in the marker chunk
+M_{i,j}. Hence they are independent even of k>j. In the orientation
+x first, the bits and both prefixes through those disagreements are
+also independent of k. The support mask is constant. We now arrange
+that the vertex order agrees with the group order after thinning.
+
+Choose pairwise distinct regular infinite cardinals ν_j with
+θ<ν_j≤|H_j|, increasing cofinally in κ (choose block cardinalities
+regular and cofinally increasing at the outset and take ν_j=μ_j).
+Take the first ν_j vertices of H_j in the given external well-order.
+Write δ_j for the supremum of their ordinal ranks. Since ν_j is
+infinite regular, cf δ_j=ν_j. To see this, an increasing cofinal
+sequence of order type ν_j has no cofinal subsequence of smaller
+cardinality: the indices of any shorter family have bounded
+supremum in ν_j. Consequently δ_j are distinct.
+
+Apply the classical Dushnik–Miller relation θ→(θ,ω)^2 to the
+indices j<θ, coloring a pair j<k by whether δ_j<δ_k. The descending
+alternative is impossible for ordinals. We obtain J of size θ
+on which δ_j increases. For each j∈J the supremum of the earlier
+δ_k is <δ_j, because there are fewer than θ earlier indices and
+cf δ_j=ν_j>θ. Retain only the chosen vertices of H_j with rank
+above that supremum (for the first block no lower bound is
+needed). This discards a bounded initial segment of a ν_j-long
+increasing sequence, leaving ν_j points. Call this group K_j.
+All points of earlier groups precede all points of later groups,
+and K=⋃_{j∈J}K_j still has size κ.
+
+For p(x,y)=F(x,P(x,y)) **without a separately varying extra label**,
+for every x∈K_j there is one a_x such that p(x,y)=a_x for every
+y in any later group. The assertion holds regardless of how F
+compresses the full vector into κ labels. With an additional
+row-specific small label the earlier general small-row proof
+still applies, but this one-value conclusion need not.
+
+Suppose the pair target c is symmetric and has diagonal zero.
+On K the rank-rule d(x,y,z)=c(p(x,y),p(x,z)) is automatically
+zero whenever y,z belong to groups strictly later than the
+group of x. This includes triples spanning three distinct groups
+and triples with the last two vertices in one later group.
+The only potentially positive triples are:
+- all three in one group;
+- the first two in the same group and the third in a later group,
+  with value c(p(x,y),a_x).
+
+This yields a precise **two-pattern test** for target-specific
+edge hitting. In each nonfinal group, if one can thin to a
+cofinally large size while making both the internal triples and
+all pairs (x,y) with c(p(x,y),a_x) nonzero disappear, then the
+union is a full-sized zero family. Conversely one must not
+assume that such thinning is always possible: an obstruction
+to that step is exactly a surviving way to hit a positive edge
+despite the failure of full row rank. A triple rule whose positive
+triples have the pattern (two points in one group, one in a later
+group) can avoid positive four-sets while destroying κ-sized
+zero families on this particular K. Thus the marker construction
+alone does not eliminate all edge-hitting schemes.
+
+This refinement gives a clean ordered test family and a much
+more targeted subproblem than looking for κ distinct labels.
+It uses the classical Dushnik–Miller theorem (see Hajnal–Larson,
+Partition Relations, https://doi.org/10.1007/978-1-4020-5764-9_3).
+It is not yet kernel-formalized. No claim of novelty.
+
+## 3. Change of objective: target-specific positive-edge hitting
 
 The full-rank map was sufficient but not necessary. Do not repeat
 the error of treating a failed sufficient condition as a proof that
@@ -96,7 +165,7 @@ upperRankRule_no_four it isolates the local mathematical interface.
 The latter uses a diagonal-zero triangle-avoidance target as usual.
 No existence assumption has been discharged.
 
-## 3. Candidate tests and barriers for a next construction
+## 4. Candidate tests and barriers for a next construction
 
 - A construction that only uses blockwise initial probes fails the
   strong full-rank condition by the marker argument. It might still
