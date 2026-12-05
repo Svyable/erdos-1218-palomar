@@ -105,7 +105,7 @@ theorem verticalColours_bound (B : I → Set V) (p : V → V → C)
     #(verticalColours p (⋃ i, B i) z) ≤ #(insert (q j) (Set.range f) : Set C) :=
       Cardinal.mk_le_mk_of_subset hsub
     _ ≤ #(Set.range f) + 1 := Cardinal.mk_insert_le
-    _ ≤ #(Iio j : Set I) + 1 := add_le_add_right Cardinal.mk_range_le 1
+    _ ≤ #(Iio j : Set I) + 1 := add_le_add_left Cardinal.mk_range_le 1
 
 /-- Abstract obstruction to unbounded vertical images. The only partition
 input is `hThin`: within any full-sized block, extract a homogeneous
