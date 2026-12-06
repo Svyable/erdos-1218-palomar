@@ -1,6 +1,7 @@
 module
 
 public import Erdos1218.Defs
+public import Mathlib.SetTheory.Cardinal.Arithmetic
 
 /-!
 # The full-range upper-rank reduction
