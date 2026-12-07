@@ -212,12 +212,14 @@ in λ). If a rule F is safe even just on L-monotone triples,
 this realizes the same four-face calculation as PR #6.
 In particular for a<b<d the pair colouring
 D({a,b})=(F(a,b),F(b,a)) has no constant nonzero triangle.
-For countably many F_n, take the countable-vector D of
-all such pairs of values. Its palette has size ≤2^ℵ₀,
-with the all-zero vector distinguished. Any constant
-nonzero triangle would contain a nonzero component, which
-would give a positive monochromatic four-set for one F_n.
-So D has no nonzero monochromatic triangle.
+For countably many F_n, FIRST combine them into one countable
+rule F*: use zero if all F_n vanish and otherwise the first
+nonzero index and its colour as a positive tag. This preserves
+safety on monotone triples, since a monochromatic positive
+four-set would be monochromatic for the selected F_n.
+The same D construction for F* is now COUNTABLE, with (0,0)
+distinguished. This avoids an unnecessary continuum-sized
+product palette and a stronger cofinality inequality.
 
 Apply the two-pass block canonization proof in
 FIRST-DIFFERENCE-OBSTRUCTION.md §4 with palette size
@@ -228,19 +230,12 @@ By strong limit these choices are possible, and all
 proper partial sums are <κ. Thinning first by profiles
 from earlier A_i, then by profiles against representatives
 of later blocks, makes D constant across any two retained
-blocks C_i,C_j. The same profile bounds apply to palette
-2^ℵ₀. Erdős–Rado inside each C_i yields S_i of size μ_i
+blocks C_i,C_j. Erdős–Rado inside each C_i yields S_i of size μ_i
 all of whose pairs are D-zero (homogeneous nonzero triangles
 are forbidden). On the θ block indices the cross-colour
-also has no nonzero homogeneous triangle.
-
-**Important palette check.** To find a zero-star of θ later
-neighbours, apply Erdős–Rado to a hypothetical all-nonzero
-θ-clique in the cross-colour. This needs θ>2^(2^ℵ₀) for the
-vector palette, not just θ>2^ℵ₀. At the corrected GCH
-parameters θ=ℵ_(ω+1)>ℵ₂=2^(2^ℵ₀), so the condition holds.
-For one countable F only θ>2^ℵ₀ is needed. The multi-rule
-claim below assumes the stronger inequality.
+also has no nonzero homogeneous triangle. Since D is countable
+by first-positive priority, θ>2^ℵ₀ is enough for the zero-star
+argument, even for countably many original rules.
 
 Thus there is a block i and a cofinal J⊆θ of later indices
 with D zero across S_i×S_j, j∈J. To see the zero-star,
@@ -292,15 +287,78 @@ surviving direction: one must certify four-set safety
 while ensuring a cutoff separates some inner pair from a
 later outer block on every separated fan.
 
-## 6. Next exact obligation and verification
+## 6. A safe pair-dependent cutoff and its precise limitation
+
+The following construction partially discharges the safety
+obligation for a variable cutoff. Let B(x,z)<κ be ANY pair map.
+Write E_β(x,y) for equality of the length-β binary prefixes.
+For increasing triples define a binary rule
+
+    R_B(x,y,z)=1 iff
+       B(x,y)≤B(x,z),
+       E_(B(x,z))(x,y),
+       not E_(B(x,z))(y,z).
+
+There is no positive monochromatic four-set; in fact the two
+faces (w,x,y) and (w,y,z) cannot both be positive. Positivity of
+the first implies that w and y have DIFFERENT prefixes at
+B(w,y), by transitivity of prefix equality. Positivity of
+the second implies that w and y have EQUAL prefixes at
+B(w,z)≥B(w,y). Restriction to the shorter prefix contradicts
+the first conclusion. The proof does not require L-monotonicity
+or any global monotonicity of B.
+
+This gives a concrete sufficient hitting target for separated
+fans: for some x<y in K_i and z in a later K_j, find B with
+
+    B(x,y) ≤ B(x,z),
+    a_i < B(x,z) ≤ Δ(x,y).
+
+The two prefix comparisons then hold by the known split
+coordinates. No such B hitting all separated fans is proved.
+
+There is a useful exact limitation on treating this as a
+standalone solution. Define the Boolean pair shadow
+
+    G_B(x,y) iff E_(B(x,y))(x,y).
+
+A positive R_B triple requires G_B(x,y) and not G_B(x,z):
+the former follows by restricting the equal prefixes to
+B(x,y), the latter by transitivity and the unequal prefix
+condition. Hence the upper link is bipartite, separated by
+this single shadow. Countably many R_B rules together with
+the lex preliminary rule cannot solve 1218 by themselves:
+apply the classical pair theorem λ→(κ)^2_γ for γ<θ to the
+joint Boolean shadows plus the L-orientation (palette at
+most 2^ℵ₀). The resulting κ-set is L-monotone and zero for
+all R_B. This DOES NOT rule out using a variable cutoff rule
+to hit the residual separated fans after r₀; the pair theorem
+does not guarantee that its homogeneous set is r₀-zero.
+
+This shadow formulation can be used to test proposed B maps:
+if the map's only novelty is its pair-dependent cutoff,
+verify that its Boolean shadow really forces a positive
+cross-block pattern on every residual r₀-zero fan, rather
+than asserting that safety and high cutoff range suffice.
+
+A related standalone obstruction: for countably many B_n,
+if at λ many vertices x each upper-row range of each B_n
+is bounded in κ, their countably many bounds have supremum
+<κ at each such x. Regularity of λ yields λ vertices with
+one common bound β. A single length-β prefix class contains
+λ of them (2^|β|<κ). Every corresponding prefix-cutoff test
+vanishes there, even without the ordering condition, and a
+monotone κ-subset follows by the pair theorem. Again this
+does not by itself ensure r₀-zero.
+
+## 7. Next exact obligation and verification
 
 Seek a rule with genuine continuation or endpoint dependence
-that hits every separated fan of §3. For instance, a
-pair-dependent selector choosing a prefix threshold between
-the root and inner windows would hit a suitable triple;
-its safety on arbitrary four-sets is NOT automatic.
-The fixed t_β safety argument relies on using one common
-threshold and cannot be transferred without proof.
+that hits every separated fan of §3. Section 6 gives one safe pair-dependent selector template,
+and proves its precise standalone limitation; its hitting
+condition remains unproved on the actual residual domain.
+Dropping the comparison B(x,y)≤B(x,z) is not justified by
+the safety proof.
 The result in §5 rules out the straightforward countable
 fixed-coordinate alternatives even in the exact external
 order setting.
