@@ -95,6 +95,36 @@ theorem not_all_zero_of_pairDefect {V A : Type*} (p : ℕ → V → V → A)
   obtain ⟨x, hx, y, hy, z, hz, n, hn⟩ := hhit
   exact (firstDefect_zero_iff p x y z).mp (hzero x hx y hy z hz) n hn
 
+/-- The local active-profile compression step. The cardinal and club
+    arguments supplying these hypotheses are separate paper deductions.
+    Equality of the compressed codes across different pivots must
+    preserve active support; equality at the same pivot must recover
+    the actual active label. -/
+theorem no_pairDefect_of_compressed_profile {V A C : Type*}
+    (p : ℕ → V → V → A) (q : V → V → C)
+    (active : ℕ → V → V → Prop) (x y z : V)
+    (hactive : ∀ n, pairDefect (p n) x y z → active n x y)
+    (hsupport : ∀ n, q x y = q x z → active n x y → active n x z)
+    (hlabel : ∀ n, q x z = q y z → active n x z → p n x z = p n y z)
+    (hxyxz : q x y = q x z) (hxzyz : q x z = q y z) :
+    ∀ n, ¬ pairDefect (p n) x y z := by
+  intro n hd
+  exact hd.2 ((hlabel n hxzyz (hsupport n hxyxz (hactive n hd))).trans hd.1.symm)
+
+/-- A homogeneous compressed profile is zero for the least-defect rule,
+    once the activity, support and faithful-label hypotheses hold. -/
+theorem firstDefect_zero_of_compressed_profile {V A C : Type*}
+    (p : ℕ → V → V → A) (q : V → V → C)
+    (active : ℕ → V → V → Prop) (x y z : V)
+    (hactive : ∀ n, pairDefect (p n) x y z → active n x y)
+    (hsupport : ∀ n, q x y = q x z → active n x y → active n x z)
+    (hlabel : ∀ n, q x z = q y z → active n x z → p n x z = p n y z)
+    (hxyxz : q x y = q x z) (hxzyz : q x z = q y z) :
+    firstDefect p x y z = 0 := by
+  apply (firstDefect_zero_iff p x y z).mpr
+  exact no_pairDefect_of_compressed_profile p q active x y z
+    hactive hsupport hlabel hxyxz hxzyz
+
 end Erdos1218
 
 #print axioms Erdos1218.no_three_pairDefects_left
@@ -104,3 +134,6 @@ end Erdos1218
 #print axioms Erdos1218.firstDefect_sound
 #print axioms Erdos1218.firstDefect_no_positive_four
 #print axioms Erdos1218.not_all_zero_of_pairDefect
+
+#print axioms Erdos1218.no_pairDefect_of_compressed_profile
+#print axioms Erdos1218.firstDefect_zero_of_compressed_profile
