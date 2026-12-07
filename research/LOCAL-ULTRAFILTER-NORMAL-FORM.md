@@ -6,51 +6,41 @@ The corrected 1218 instance has these parameters under GCH.
 
 ## 1. Simultaneous recurrence
 
-For any d:[lambda]^3 -> omega, there is a club C such that for
-every z in C and every F subset [z]^2 with |F|<theta, the set
-R(F,d_z|F)={w>sup(vertices(F)): for every (x,y) in F,
-d(x,y,w)=d(x,y,z)} is stationary. For empty F take R=lambda.
-Here the expression w>sup(vertices(F)) excludes vertices equal
-to or below the supremum. To avoid an issue when sup(vertices(F))
-=z, define R instead by w>y for every (x,y) in F; these two
-definitions differ by at most one point.
+For any d:[lambda]^3 -> omega, there is a club C0 such that
+every z in C0 and every F subset [z]^2 with |F|<theta and
+sup(vertices(F))<z has a stationary realization set for its
+colour pattern. Moreover there is a stationary S subset
+E^lambda_theta such that for every z in S and every
+F subset [z]^2 with |F|<theta, the set
+R(F,d_z|F)={w in S: w>y and d(x,y,w)=d(x,y,z)
+for every (x,y) in F}
+is stationary in lambda. For empty F take R=S.
 
-Proof. For each beta<lambda, enumerate all F subset [beta]^2
-of size <theta and all assignments F -> omega. There are at
-most kappa such patterns: kappa^mu=kappa for 0<mu<theta,
-because every mu-sequence in kappa has bounded range and
-alpha^mu<kappa for alpha<kappa (strong limit). Summing over
-mu<theta preserves the bound kappa. Take a club E_beta avoiding
-every nonstationary realization set in that list, using
+Proof. Fix D=lambda for the first claim and D=E^lambda_theta
+for the second. For each beta<lambda, enumerate all
+F subset [beta]^2 of size <theta and all assignments F -> omega.
+There are at most kappa such patterns: kappa^mu=kappa for
+0<mu<theta, because every mu-sequence in kappa has bounded
+range and alpha^mu<kappa for alpha<kappa (strong limit).
+Summing over mu<theta preserves the bound kappa. Define
+realization sets within D by the formula for R with S
+replaced by D. Take a club E_beta avoiding every
+nonstationary realization set in that list, using
 lambda-completeness of NS_lambda. Let C0 be the diagonal
-intersection of E_beta.
+intersection of E_beta, intersected with the club of limit
+ordinals. For z in C0 intersect D and any bounded F choose
+beta<z with F subset [beta]^2. Since z belongs to E_beta,
+the realized pattern has stationary realization set in D.
+Intersect it with C0 to get stationary recurrence within
+C0 intersect D. When D=E^lambda_theta, every F of size
+<theta is bounded in z. Take S=C0 intersect D. QED.
 
-There is a subtlety for F cofinal in z: no beta<z bounds F.
-Intersect C0 with the club of limit ordinals, and restrict C0
-further to a club of closure points for the following function.
-For each beta<lambda, take E_(beta+1) into account at all later
-points. This still does not handle cofinal F at small
-cofinality. Accordingly the theorem as stated for arbitrary F
-is valid with the additional hypothesis sup(vertices(F))<z.
-For the unrestricted F version we cannot assume that all z
-in a club have cf(z)>=theta. Use instead the stationary set
-S=C0 intersect E^lambda_{>=theta} (where E denotes cofinality
-at least theta); in particular it contains C0 intersect
-E^lambda_theta. On S all F of size <theta are bounded in z.
-For the full club C0 the bounded-support formulation holds.
-For any such F choose beta<z with F subset [beta]^2, and
-z in E_beta rules out nonstationary R. QED.
-
-The unrestricted recurrence on S is stationarity in lambda,
-not necessarily recurrence within S. For recurrence within S,
-repeat the argument using realization sets restricted to
-E^lambda_theta, and take S=C0 intersect E^lambda_theta.
-Then R intersect S is stationary. S is stationary and of
-order type lambda, so restricting a candidate witness to S
-preserves the target partition relation. In what follows use
-this version. All notation is reindexed by the increasing
-enumeration of S only after the argument; stationarity below
-refers to the original ambient lambda, not to the reindexing.
+The unrestricted F version on a full club is not proved:
+a club contains points of small cofinality at which F may
+be cofinal and no beta<z bounds its vertices. The stationary
+set S is of order type lambda, so restriction to S preserves
+the target partition relation. Stationarity refers throughout
+to the original ambient lambda, not to its reindexing.
 
 ## 2. Boolean local types: exact reduction
 
