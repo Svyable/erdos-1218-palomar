@@ -270,15 +270,12 @@ bounds the countable product. Combine the c_n by disjoint
 first-positive tags; triangle safety is preserved, and
 same-state edges vanish. The theorem yields a common
 zero meet family. In particular any fixed block lift r₀
-can be included as one factor. For a blow-up with internal
-graphs and a fixed block lift, refine its state by the
-coordinate block index. Each refined state remains Small;
-the cross-state compatibility table is not automatically
-safe if two different refined states have the SAME original
-Small state: internal edges there are uncontrolled.
-Do not claim this naive product extension. A simultaneous
-version would need an additional argument or cross-zero
-hypothesis on those refined pairs.
+can be included as one factor. For a blow-up with internal graphs and a fixed block lift,
+the naive refinement by coordinate block index is insufficient:
+two different refined states can belong to the same original
+Small state, where internal edges are uncontrolled. The
+exception-cluster extension in §6A below supplies the necessary
+additional argument and proves the simultaneous version.
 
 This distinction matters: the theorem eliminates the
 high-chromatic MEET-node application, not the earlier
@@ -288,6 +285,128 @@ pair-dependent state of (s,t), or a fixed state palette
 of size κ (the branch code count would fail). Such
 pair-dependent continuation is exactly where to invest
 constructive effort now.
+
+## 6A. Stronger directed-table and exceptional-cluster version
+
+The counting proof in fact has a more powerful formulation.
+Let C be ANY state set of cardinality <κ. Let R⊆C×C be a
+fixed DIRECTED compatibility relation; R(u,v) need not imply
+R(v,u). Let C also carry a family of disjoint exceptional
+clusters (subsets of C), and possibly states outside all
+clusters. For each cluster D assume:
+
+    |{s on h : ℓ(s)∈D}|<κ   for every realized branch h.
+
+Assume the following two conditions for proper comparable s≺t:
+
+(Z) If R(ℓ(s),ℓ(t)), then F(s,t)=0.
+(P) If not R(ℓ(s),ℓ(t)), and their states do NOT belong to
+    the same exceptional cluster, then F(s,t)>0.
+
+Inside a cluster the actual graph may be arbitrary subject
+to chain-triangle safety. One may simply set R false on
+all pairs in a cluster, so (Z) makes no extra restriction
+there. Outside clusters no global triangle law, symmetry,
+diagonal condition, or color consistency is required of R.
+Only the zero/nonzero support is fixed by the endpoint
+states. The individual positive color of F may depend
+on the ENTIRE pair of nodes.
+
+**Stronger theorem.** Under these hypotheses, the same
+hereditary zero-comb conclusion of §1 holds.
+
+Proof: in §2 replace u~v by R(u,v). The good-fan construction
+is unchanged: whenever an outer root and an inner root
+are comparable, the former is strictly earlier in the
+prefix order, so (Z) supplies the needed zero edge in
+exactly that direction. Root and inner chain thinning use
+only the actual F triangle law.
+
+In the adaptive bad-choice recursion of §4, let s_β denote
+the parent of t_β. In addition to exceeding earlier badness
+thresholds, demand the new richness threshold exceed the
+total number of nodes on h in EVERY earlier exceptional
+cluster containing ℓ(s_β). There are <θ such bounds,
+each <κ, so this is possible. The later parent s_α,
+chosen from a rich category, cannot be in any of those
+same clusters: the total number of nodes of that entire
+cluster on h is smaller than its richness threshold.
+
+Badness forces not R(ℓ(s_β),ℓ(s_α)) for β<α, just as before.
+The selected parents s_β,s_α are proper comparable on h.
+They do not belong to the same exceptional cluster.
+Therefore (P) gives F(s_β,s_α)>0. We now have an all-positive
+θ-clique in the ACTUAL graph along h, with its actual
+countable colors. Pair Erdős–Rado contradicts chain safety.
+No table triangle condition is needed. The rest of the
+adaptive bound and decoder is exactly §§4–5. QED.
+
+The original theorem has a weaker Cross hypothesis in one
+respect: c-positive pairs need not actually be F-positive.
+Its separate global c triangle law provides the contradiction
+in that case. Thus the two formulations are complementary;
+the new proof does not silently strengthen Cross.
+
+**Application 1 (arbitrary support table).** If all cross-state
+zero/nonzero decisions are determined by states (not necessarily
+symmetrically in the prefix orientation), and each state with
+uncontrolled internal edges is branchwise small, take those
+states as singleton exceptional clusters. This eliminates
+even cross-state tables with no global triangle-safe coloring,
+as long as the actual F is chain-safe.
+
+**Application 2 (full simultaneous high-chromatic block-sum
+plus coordinate lift).** Let F₁ be the actual pullback of
+the high-chromatic block-sum graph in PR #9, via any injection
+of T into its κ vertices. Its original state a(s) is the
+target block, each block containing <κ nodes in total.
+Let F₂ be any fixed cofinality-block lift on meet nodes:
+F₂(s,t) is a countable triangle-safe table of q(len s),
+q(len t), with q:κ→θ the coordinate block index.
+Combine F₁,F₂ into F by disjoint first-positive tags.
+Its chain safety follows immediately from theirs.
+
+Use the refined state ℓ(s)=(a(s),q(len s)), with at most
+θ·θ=θ<κ states. Put all refined states with the same
+original target block a into an exceptional cluster D_a.
+Each D_a is small even globally by injectivity into that
+original block. Across DISTINCT original blocks, the exact
+positive support of F₁ is its original cross-block table,
+and that of F₂ is its coordinate table. Therefore F is
+zero iff both tables are zero. Define R by that conjunction
+across distinct clusters, and false inside clusters.
+Conditions (Z),(P) hold. The stronger theorem gives a
+κ-sized monotone family with BOTH F₁ and F₂ zero on all
+comparable meet pairs. Hence the high-chromatic meet-node
+shortcut is eliminated even when combined with r₀,
+regardless of injection and arbitrary full-sized image.
+
+The same argument permits countably many such block-sum
+pullbacks, even from different partitions of target
+vertices: use the joint state vector (size <κ by cf κ>ω).
+For two joint states, if some component shares an
+uncontrolled Small block, the support of that component
+may not be determined. Instead of disjoint clusters,
+use a family of exceptional sets D_{n,a}, one for each
+component n and its block a. Every realized branch has
+<κ nodes in each such set. Each state belongs to at most
+countably many exceptional sets. Set R false whenever
+two states share ANY exceptional set; otherwise use the
+conjunction of exact cross-table zeros (including any
+Free-state factors). In the adaptive recursion, avoid
+all exceptional sets containing any earlier chosen state,
+by increasing the richness threshold above their node
+counts. At each stage α<θ there are at most |α|·ω<θ
+such sets, so cf κ=θ still permits this. The other proof
+steps are identical. This yields a common zero meet
+family for countably many such blowups and fixed lifts.
+
+More generally disjointness of clusters was not required:
+the proof works for an arbitrary family of exceptional
+sets with <θ memberships per state and branchwise <κ
+occupancy of each exceptional set. This is a genuine
+strengthening of the scope, not a claim that every
+chain-safe F admits such a representation.
 
 ## 7. Most valuable remaining construction gates
 
