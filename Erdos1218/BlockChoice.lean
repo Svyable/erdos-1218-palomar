@@ -82,7 +82,7 @@ theorem block_choice_fibre_bound {κ : Cardinal.{0}}
   have h := Cardinal.mk_le_of_injective hg
   calc #(f ⁻¹' {i} : Set X) ≤ #(J × T) := h
     _ = #J * #T := by simp only [Cardinal.mk_prod, Cardinal.lift_id]
-    _ = #J * μ := by rw [show #T = μ from Cardinal.mk_ord_toType]
+    _ = #J * μ := by rw [Cardinal.mk_ord_toType]
 
 #print axioms zero_range_of_pairwise_block_choices
 #print axioms block_choice_fibre_bound
