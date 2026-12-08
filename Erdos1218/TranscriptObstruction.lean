@@ -63,7 +63,9 @@ theorem stage_eq_of_prefix (c : Sym2 V → ℕ) (fallback : V)
     (∀ j, j < i → n j = guide (pivot c fallback guide j) j) →
     atStage c fallback (fun _ j => n j) i = atStage c fallback guide i := by
   let wf : WellFounded (fun a b : I => a < b) := wellFounded_lt
-  refine wf.induction i ?_
+  refine wf.induction (C := fun i =>
+    (∀ j, j < i → n j = guide (pivot c fallback guide j) j) →
+      atStage c fallback (fun _ j => n j) i = atStage c fallback guide i) i ?_
   intro i ih hn
   have hp (j : I) (hj : j < i) :
       pivot c fallback (fun _ k => n k) j = pivot c fallback guide j := by
@@ -99,7 +101,8 @@ theorem canonical_stage_eq (c : Sym2 V → ℕ) (fallback : V)
   apply stage_eq_of_prefix
   intro j hj
   classical
-  simp only [extend, prefixOf, dite_eq_left hj]
+  simp only [extend, prefixOf]
+  exact dif_pos hj
 
 def UnboundedAbove (A : Set V) : Prop := ∀ b : V, ∃ y ∈ A, b < y
 
