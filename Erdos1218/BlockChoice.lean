@@ -80,7 +80,9 @@ theorem block_choice_fibre_bound {κ : Cardinal.{0}}
     rfl
   have hg := hg'.comp hk
   have h := Cardinal.mk_le_of_injective hg
-  simpa only [Cardinal.mk_prod,Cardinal.lift_id,Cardinal.mk_ord_toType] using h
+  calc #(f ⁻¹' {i} : Set X) ≤ #(J × T) := h
+    _ = #J * #T := by simp only [Cardinal.mk_prod, Cardinal.lift_id]
+    _ = #J * μ := by rw [show #T = μ from Cardinal.mk_ord_toType]
 
 #print axioms zero_range_of_pairwise_block_choices
 #print axioms block_choice_fibre_bound
