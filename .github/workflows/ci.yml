@@ -91,7 +91,13 @@ jobs:
   docs:
     name: Build API documentation
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # doc-gen4 builds docs for the whole Mathlib dependency closure with
+    # MATHLIB_NO_CACHE_ON_UPDATE=1, and takes well over 30 minutes on the
+    # hosted runner: PRs #13 and #14 were both cancelled at the 30-minute cap
+    # while the doc-gen4 step was still running (all other checks green).
+    # 120 minutes gives the unchanged check room to finish; it does not
+    # weaken the docs build or its scope.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
