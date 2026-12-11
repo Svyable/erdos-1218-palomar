@@ -168,9 +168,9 @@ theorem liftColor_no_positive_triangle {e : Sym2 I → ℕ}
       · rw [if_neg hadj2] at h2; omega
     · rw [if_neg hadj1] at h1; omega
   · -- colour ≥ 2: three distinct blocks, a positive e-triangle
-    have hij : i ≠ j := ne_of_two_le_liftColor (by omega)
-    have hik : i ≠ k := ne_of_two_le_liftColor (by omega)
-    have hjk : j ≠ k := ne_of_two_le_liftColor (by omega)
+    have hij : i ≠ j := ne_of_two_le_liftColor (x := ⟨i, x⟩) (y := ⟨j, y⟩) (by omega)
+    have hik : i ≠ k := ne_of_two_le_liftColor (x := ⟨i, x⟩) (y := ⟨k, z⟩) (by omega)
+    have hjk : j ≠ k := ne_of_two_le_liftColor (x := ⟨j, y⟩) (y := ⟨k, z⟩) (by omega)
     rw [liftColor_cross e hij] at h1
     rw [liftColor_cross e hik] at h2
     rw [liftColor_cross e hjk] at h3
@@ -228,7 +228,7 @@ theorem liftColor_zero_card_lt {e : Sym2 I → ℕ} {κ : Cardinal}
     #Z < κ := by
   refine liftColor_zero_card_le_sum.trans_lt ?_
   refine (Cardinal.sum_le_mk_mul_iSup _).trans_lt ?_
-  exact Cardinal.mul_lt_of_lt hκ (hproj.trans_le Ordinal.cof_ord_le κ)
+  exact Cardinal.mul_lt_of_lt hκ (hproj.trans_le (Ordinal.cof_ord_le κ))
     (Cardinal.iSup_lt_of_lt_cof_ord hproj (fun i => hblock i.1))
 
 /-- **Palette bound**: a proper colouring of the colour-`1` graph
