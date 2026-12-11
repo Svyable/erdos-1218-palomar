@@ -146,7 +146,8 @@ theorem mk_blockVertex_blockOrder (hκ : Cardinal.IsStrongLimit κ)
     exact ciSup_le' fun i =>
       (mk_shiftVertex_blockOrder_lt hκ (hνlt i) (hνinf i)).le
   · by_contra hlt
-    push_neg at hlt
+    have hlt : Cardinal.sum (fun i => #(ShiftVertex (BlockOrder (ν i)))) < κ :=
+      lt_of_not_ge hlt
     obtain ⟨i, hi⟩ := hcof _ hlt
     have h1 : ν i < #(ShiftVertex (BlockOrder (ν i))) :=
       (Cardinal.cantor (ν i)).trans (by
