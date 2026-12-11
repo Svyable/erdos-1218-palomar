@@ -1,6 +1,7 @@
 module
 
 public import Erdos1218.BlockLiftInstantiation
+public import Erdos1218.EHR1168
 public import Mathlib.SetTheory.Cardinal.Cofinality.Ordinal
 public import Mathlib.SetTheory.Cardinal.Regular
 
@@ -20,14 +21,18 @@ extracted at its exact interface:
   `Erdos1218.EHR.not_cardinalCountableColorRamsey_of_GCH` in
   `Erdos1218/EHR1168.lean`) concludes
   `¬ CardinalCountableColorRamsey (ℵ_ (ω + 1))`, where the predicate and
-  `Cardinal.GCH` are the Formal Conjectures definitions restated verbatim
-  below (as in that repo's `Erdos1218/FCDefs.lean`).  Classically, the
-  negation of the partition relation is exactly a colouring `e` on
+  `Cardinal.GCH` are the Formal Conjectures definitions in
+  `Erdos1218/FCDefs.lean`.  Classically, the negation of the partition
+  relation is exactly a colouring `e` on
   `I := (ℵ_ (ω + 1)).ord.ToType` with no positive monochromatic triangle
   and every zero-homogeneous `T ⊆ I` of cardinality `< ℵ_ (ω + 1)`.
-  No part of the 1168 construction is imported or reproved here; its
-  conclusion is taken as the hypothesis `h1168`, in the exact form in
-  which that repo proves it.
+  `EHR1168.lean` and `FCDefs.lean` are ported verbatim from that repo at
+  commit `ebe3f04a42a0556455d2efc6896295379d694358` (a lake dependency
+  was rejected: both repos name their library `Erdos1218`, so module
+  names would collide), so the former hypothesis `h1168` is discharged
+  in-repo by `blockLift_of_GCH` below, whose sole hypothesis is GCH.
+  `blockLift_of_GCH_and_1168` is kept as the explicit two-hypothesis
+  interface.
 * The cardinal `κ := ℵ_ ((ℵ_ (ω + 1)).ord + (ℵ_ (ω + 1)).ord)`.  Its
   cofinality is exactly `ℵ_ (ω + 1)` (`cof_ord_kappa`), matching the bound
   on zero-homogeneous sets for `e` — this equality is forced: a cofinal
@@ -39,26 +44,27 @@ extracted at its exact interface:
   for `i : I`: each `ν i` is infinite and `< κ`, and the `ν i` are cofinal
   in `κ` (`nu_lt_kappa`, `nu_cofinal`).
 
-Headline: `blockLift_of_GCH_and_1168` — assuming GCH and the 1168 negative
-partition relation at `ℵ_ (ω + 1)`, there is a colouring `c` on
+Headline: `blockLift_of_GCH` — assuming GCH alone (the 1168 negative
+partition relation at `ℵ_ (ω + 1)` now being proved in-repo in
+`Erdos1218/EHR1168.lean`), there is a colouring `c` on
 `κ.ord.ToType` with no positive monochromatic triangle, no
 zero-homogeneous `κ`-set, and colour-`1` chromatic number exactly `κ`
 (palette sense, `ChromaticExactlyOn`).
 
-REDUCTION LABEL / exact residual.  This is conditional, twice over, and is
-NOT an unconditional solve of Erdős 1168 or 1218, and claims nothing about
-the transversal or about ZFC.  Hypotheses crossed here (proved, not
-assumed): the extraction of `e` from the 1168 conclusion, the choice of
-`κ` with `cf κ = ℵ_ (ω + 1)`, strong-limitness of `κ` under GCH, and the
-cofinal `ν`.  Hypotheses still assumed: GCH itself, and `h1168`, the
-1168 conclusion — which is proved from GCH in `Svyable/erdos-1168` but is
-not imported here (this repo has no dependency on that repo; discharging
-`h1168` from `hGCH` in-repo is the remaining step, by a lake dependency or
-by porting `EHR1168.lean`).  Note the local hypothesis
-`2 ^ ℵ_ ω = ℵ_ (ω + 1)` that also suffices for `h1168` in that repo does
+REDUCTION LABEL / exact residual.  This is a conditional reduction, NOT
+an unconditional solve of Erdős 1168 or 1218, not submission-ready, and
+claims nothing about the transversal or about ZFC.  Hypotheses crossed
+here (proved, not assumed): the 1168 negative partition relation itself
+(ported `EHR1168.lean`, from GCH), the extraction of `e` from its
+conclusion, the choice of `κ` with `cf κ = ℵ_ (ω + 1)`,
+strong-limitness of `κ` under GCH, and the cofinal `ν`.  Sole
+hypothesis still assumed: GCH itself.  Note the local hypothesis
+`2 ^ ℵ_ ω = ℵ_ (ω + 1)` that also suffices for the 1168 conclusion does
 NOT suffice here: strong-limitness of `κ` uses GCH at every index below
 `(ℵ_ (ω + 1)).ord + (ℵ_ (ω + 1)).ord`.  No novelty claim for the
-construction (classical shift graphs).  AI-assisted proof development.
+construction (classical shift graphs; the 1168 argument is
+Erdős–Hajnal–Rado, credited in `EHR1168.lean`).  AI-assisted proof
+development.
 -/
 
 @[expose] public section
@@ -66,32 +72,6 @@ construction (classical shift graphs).  AI-assisted proof development.
 open Cardinal Ordinal Set
 
 universe u
-
-/-- `CardinalCountableColorRamsey κ` asserts the partition relation
-`κ → (κ, 3, 3, …)²_{ℵ₀}` with countably many colors (indexed by `ℕ`).
-
-Copied with its body unchanged from Formal Conjectures (Apache-2.0, The
-Formal Conjectures Authors), via `Erdos1218/FCDefs.lean` in
-`Svyable/erdos-1168` at commit `ebe3f04`, so that the hypothesis `h1168`
-below is byte-for-byte the statement proved there. -/
-def CardinalCountableColorRamsey (κ : Cardinal.{u}) : Prop :=
-  ∀ col : Sym2 κ.ord.ToType → ℕ,
-    (∃ A : Set κ.ord.ToType,
-      (∀ x ∈ A, ∀ y ∈ A, x ≠ y → col s(x, y) = 0) ∧
-      #A = κ) ∨
-    (∃ (n : ℕ) (x y z : κ.ord.ToType),
-      x ≠ y ∧ x ≠ z ∧ y ≠ z ∧
-      col s(x, y) = n + 1 ∧
-      col s(x, z) = n + 1 ∧
-      col s(y, z) = n + 1)
-
-namespace Cardinal
-
-/-- The **Generalized Continuum Hypothesis**: for every ordinal `o`,
-$2^{\aleph_o} = \aleph_{o+1}$.  Copied verbatim as above. -/
-def GCH : Prop := ∀ o : Ordinal.{0}, (2 : Cardinal.{0}) ^ ℵ_ o = ℵ_ (Order.succ o)
-
-end Cardinal
 
 namespace Erdos1218.Research
 
@@ -104,7 +84,8 @@ at `θ` is, classically, exactly the colouring data the block lift needs:
 a colouring `e` on `θ.ord.ToType` with no positive monochromatic triangle
 and every zero-homogeneous set of cardinality `< θ`.  Applied at
 `θ = ℵ_ (ω + 1)` this consumes the 1168 GCH conclusion at its exact
-interface, without importing its construction. -/
+interface; the construction behind that conclusion is the ported
+`Erdos1218/EHR1168.lean`, used only through this interface. -/
 theorem exists_colouring_of_not_ramsey {θ : Cardinal.{0}}
     (h : ¬ CardinalCountableColorRamsey θ) :
     ∃ e : Sym2 θ.ord.ToType → ℕ,
@@ -243,9 +224,10 @@ theorem mk_index_le_kappa :
 
 Assuming GCH and the 1168 negative partition relation
 `¬ CardinalCountableColorRamsey (ℵ_ (ω + 1))` — the exact conclusion of
-`Erdos1168.erdos_1168.variants.under_GCH` in `Svyable/erdos-1168` at
-commit `ebe3f04`, taken here as a hypothesis since this repo does not
-depend on that one — there is a colouring `c` on `kappa.ord.ToType`,
+`Erdos1218.EHR.not_cardinalCountableColorRamsey_of_GCH` in the ported
+`Erdos1218/EHR1168.lean`, kept explicit here as `h1168` and discharged
+in `blockLift_of_GCH` below — there is a colouring `c` on
+`kappa.ord.ToType`,
 where `kappa = ℵ_ ((ℵ_ (ω + 1)).ord + (ℵ_ (ω + 1)).ord)` has cofinality
 `ℵ_ (ω + 1)` and is a strong limit under GCH, such that:
 
@@ -270,10 +252,35 @@ theorem blockLift_of_GCH_and_1168 (hGCH : Cardinal.GCH)
     nu_lt_kappa aleph0_le_nu nu_cofinal mk_index_le_kappa he_tri
     (fun T hT => by rw [cof_ord_kappa]; exact he_zero T hT)
 
+/-- **The lift, supplied from Erdős 1168, `h1168` discharged
+(conditional reduction).**
+
+Assuming GCH alone, there is a colouring `c` on `kappa.ord.ToType`,
+where `kappa = ℵ_ ((ℵ_ (ω + 1)).ord + (ℵ_ (ω + 1)).ord)` has cofinality
+`ℵ_ (ω + 1)` and is a strong limit under GCH, such that `c` has no
+positive monochromatic triangle, every zero-homogeneous set has
+cardinality `< kappa`, and the colour-`1` graph of `c` has chromatic
+number exactly `kappa` (palette sense).  The 1168 input is
+`Erdos1218.EHR.not_cardinalCountableColorRamsey_of_GCH`, ported
+verbatim from `Svyable/erdos-1168` at commit
+`ebe3f04a42a0556455d2efc6896295379d694358`; GCH is the sole remaining
+hypothesis.  This is a conditional reduction, NOT an unconditional
+solve of Erdős 1168 or 1218, and is not submission-ready. -/
+theorem blockLift_of_GCH (hGCH : Cardinal.GCH) :
+    ∃ c : Sym2 kappa.ord.ToType → ℕ,
+      (∀ (n : ℕ) (x y z : kappa.ord.ToType), x ≠ y → x ≠ z → y ≠ z →
+        ¬ (c s(x, y) = n + 1 ∧ c s(x, z) = n + 1 ∧ c s(y, z) = n + 1)) ∧
+      (∀ Z : Set kappa.ord.ToType,
+        (∀ x ∈ Z, ∀ y ∈ Z, x ≠ y → c s(x, y) = 0) → #Z < kappa) ∧
+      ChromaticExactlyOn c kappa :=
+  blockLift_of_GCH_and_1168 hGCH
+    (Erdos1218.EHR.not_cardinalCountableColorRamsey_of_GCH hGCH)
+
 #print axioms exists_colouring_of_not_ramsey
 #print axioms cof_ord_kappa
 #print axioms isStrongLimit_kappa_of_GCH
 #print axioms nu_cofinal
 #print axioms blockLift_of_GCH_and_1168
+#print axioms blockLift_of_GCH
 
 end Erdos1218.Research
