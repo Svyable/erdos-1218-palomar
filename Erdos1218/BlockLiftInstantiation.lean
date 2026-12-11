@@ -12,7 +12,7 @@ open by `Erdos1218.BlockLift` (the abstract `e → c` lift):
   (`mk_shiftVertex_eq`), and in particular for `A = μ.ord.ToType` with
   `ℵ₀ ≤ μ` (`mk_shiftVertex_ord_toType`), since `μ.ord` is then a limit
   ordinal, so every point has a strictly larger point.
-* The concrete block orders `BlockOrder ν := (Order.succ (2 ^ ν)).ord.ToType`
+* The concrete block orders `BlockOrder ν := (Order.succ ((2 : Cardinal) ^ ν)).ord.ToType`
   satisfy `2 ^ ν < #(BlockOrder ν)`, and `#(BlockOrder ν) < κ` when `κ` is
   a strong limit and `ν < κ`.
 * The cofinal block sum has cardinality exactly `κ`:
@@ -90,35 +90,35 @@ theorem mk_shiftVertex_ord_toType {μ : Cardinal} (hμ : ℵ₀ ≤ μ) :
 /-! ## The concrete block orders `(2 ^ ν)⁺` -/
 
 /-- The block order at level `ν`: the initial ordinal of `(2 ^ ν)⁺`. -/
-abbrev BlockOrder (ν : Cardinal) : Type :=
-  (Order.succ (2 ^ ν)).ord.ToType
+abbrev BlockOrder (ν : Cardinal.{0}) : Type :=
+  (Order.succ ((2 : Cardinal) ^ ν)).ord.ToType
 
-theorem mk_blockOrder (ν : Cardinal) :
-    #(BlockOrder ν) = Order.succ (2 ^ ν) :=
+theorem mk_blockOrder (ν : Cardinal.{0}) :
+    #(BlockOrder ν) = Order.succ ((2 : Cardinal) ^ ν) :=
   Cardinal.mk_ord_toType _
 
-theorem two_pow_lt_mk_blockOrder (ν : Cardinal) :
+theorem two_pow_lt_mk_blockOrder (ν : Cardinal.{0}) :
     (2 : Cardinal) ^ ν < #(BlockOrder ν) := by
   rw [mk_blockOrder]
   exact Order.lt_succ _
 
-theorem aleph0_le_mk_blockOrder {ν : Cardinal} (hν : ℵ₀ ≤ ν) :
+theorem aleph0_le_mk_blockOrder {ν : Cardinal.{0}} (hν : ℵ₀ ≤ ν) :
     ℵ₀ ≤ #(BlockOrder ν) :=
   hν.trans ((Cardinal.cantor ν).le.trans (two_pow_lt_mk_blockOrder ν).le)
 
-theorem mk_shiftVertex_blockOrder {ν : Cardinal} (hν : ℵ₀ ≤ ν) :
-    #(ShiftVertex (BlockOrder ν)) = Order.succ (2 ^ ν) :=
+theorem mk_shiftVertex_blockOrder {ν : Cardinal.{0}} (hν : ℵ₀ ≤ ν) :
+    #(ShiftVertex (BlockOrder ν)) = Order.succ ((2 : Cardinal) ^ ν) :=
   mk_shiftVertex_ord_toType
     (hν.trans ((Cardinal.cantor ν).le.trans (Order.le_succ _)))
 
 /-- At a strong limit `κ`, the block at level `ν < κ` still has
 cardinality `< κ`: `2 ^ ν < κ` and `κ` is a successor prelimit. -/
-theorem mk_blockOrder_lt {κ ν : Cardinal} (hκ : Cardinal.IsStrongLimit κ)
+theorem mk_blockOrder_lt {κ ν : Cardinal.{0}} (hκ : Cardinal.IsStrongLimit κ)
     (hν : ν < κ) : #(BlockOrder ν) < κ := by
   rw [mk_blockOrder]
   exact hκ.isSuccPrelimit.succ_lt (hκ.isStrongPrelimit hν)
 
-theorem mk_shiftVertex_blockOrder_lt {κ ν : Cardinal}
+theorem mk_shiftVertex_blockOrder_lt {κ ν : Cardinal.{0}}
     (hκ : Cardinal.IsStrongLimit κ) (hνlt : ν < κ) (hνinf : ℵ₀ ≤ ν) :
     #(ShiftVertex (BlockOrder ν)) < κ := by
   rw [mk_shiftVertex_blockOrder hνinf, ← mk_blockOrder]
@@ -126,7 +126,7 @@ theorem mk_shiftVertex_blockOrder_lt {κ ν : Cardinal}
 
 /-! ## The cofinal block sum is exactly `κ` -/
 
-variable {I : Type} {κ : Cardinal} {ν : I → Cardinal}
+variable {I : Type} {κ : Cardinal.{0}} {ν : I → Cardinal.{0}}
 
 /-- **Cofinal block sum.**  If `κ` is a strong limit, every `ν i` is
 infinite and `< κ`, the `ν i` are cofinal in `κ`, and `#I ≤ κ`, then the
@@ -137,7 +137,7 @@ the sum were `< κ`, cofinality would give `sum ≤ ν i` for some `i`, but
 `ν i < 2 ^ ν i < #(block i) ≤ sum`. -/
 theorem mk_blockVertex_blockOrder (hκ : Cardinal.IsStrongLimit κ)
     (hνlt : ∀ i, ν i < κ) (hνinf : ∀ i, ℵ₀ ≤ ν i)
-    (hcof : ∀ a : Cardinal, a < κ → ∃ i, a ≤ ν i) (hI : #I ≤ κ) :
+    (hcof : ∀ a : Cardinal.{0}, a < κ → ∃ i, a ≤ ν i) (hI : #I ≤ κ) :
     #(BlockVertex I (fun i => BlockOrder (ν i))) = κ := by
   rw [Cardinal.mk_sigma]
   apply le_antisymm
@@ -210,7 +210,7 @@ The remaining input to supply from Erdős 1168 under GCH is exactly
 reduction label; this is not an unconditional solve of 1168 or 1218. -/
 theorem blockLift_instantiated (hκ : Cardinal.IsStrongLimit κ)
     (hνlt : ∀ i, ν i < κ) (hνinf : ∀ i, ℵ₀ ≤ ν i)
-    (hcof : ∀ a : Cardinal, a < κ → ∃ i, a ≤ ν i) (hI : #I ≤ κ)
+    (hcof : ∀ a : Cardinal.{0}, a < κ → ∃ i, a ≤ ν i) (hI : #I ≤ κ)
     {e : Sym2 I → ℕ}
     (he_tri : ∀ (n : ℕ) (i j k : I), i ≠ j → i ≠ k → j ≠ k →
       ¬ (e s(i, j) = n + 1 ∧ e s(i, k) = n + 1 ∧ e s(j, k) = n + 1))
