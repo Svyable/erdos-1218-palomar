@@ -60,6 +60,8 @@ open Cardinal Set
 
 namespace Erdos1218.Research
 
+attribute [local instance] Classical.propDecidable
+
 variable {I : Type} {A : I → Type} [∀ i, LinearOrder (A i)]
 
 /-- Vertices of the block sum: block `i` is the shift graph on `A i`. -/
@@ -132,7 +134,7 @@ theorem ne_of_two_le_liftColor {e : Sym2 I → ℕ}
   intro hij
   subst hij
   rw [liftColor_same] at h
-  split at h <;> omega
+  by_cases hadj : shiftAdj x y <;> simp [hadj] at h <;> omega
 
 /-- **No positive monochromatic triangle** in the lift, assuming `e` has
 none.  Colour `1` stays inside one shift graph (triangle-free); a colour
@@ -156,10 +158,15 @@ theorem liftColor_no_positive_triangle {e : Sym2 I → ℕ}
     subst hij
     subst hik
     rw [liftColor_same] at h1 h2 h3
-    split at h1 with hadj1 <;> [skip; omega]
-    split at h2 with hadj2 <;> [skip; omega]
-    split at h3 with hadj3 <;> [skip; omega]
-    exact shift_no_triangle hadj1 hadj2 hadj3
+    by_cases hadj1 : shiftAdj x y
+    · rw [if_pos hadj1] at h1
+      by_cases hadj2 : shiftAdj x z
+      · rw [if_pos hadj2] at h2
+        by_cases hadj3 : shiftAdj y z
+        · exact shift_no_triangle hadj1 hadj2 hadj3
+        · rw [if_neg hadj3] at h3; omega
+      · rw [if_neg hadj2] at h2; omega
+    · rw [if_neg hadj1] at h1; omega
   · -- colour ≥ 2: three distinct blocks, a positive e-triangle
     have hij : i ≠ j := ne_of_two_le_liftColor (by omega)
     have hik : i ≠ k := ne_of_two_le_liftColor (by omega)
@@ -196,7 +203,7 @@ theorem liftColor_zero_card_le_sum {Z : Set (BlockVertex I A)} :
     #Z ≤ Cardinal.sum (fun i : Sigma.fst '' Z => #(ShiftVertex (A i.1))) := by
   rw [← Cardinal.mk_sigma]
   apply Cardinal.mk_le_of_injective (f := fun x : Z =>
-    (⟨⟨x.1.1, x.1.2, x.2, rfl⟩, x.1.2⟩ :
+    (⟨⟨x.1.1, x.1, x.2, rfl⟩, x.1.2⟩ :
       Σ i : Sigma.fst '' Z, ShiftVertex (A i.1)))
   intro a b hab
   obtain ⟨⟨i, x⟩, ha⟩ := a
@@ -221,7 +228,7 @@ theorem liftColor_zero_card_lt {e : Sym2 I → ℕ} {κ : Cardinal}
     #Z < κ := by
   refine liftColor_zero_card_le_sum.trans_lt ?_
   refine (Cardinal.sum_le_mk_mul_iSup _).trans_lt ?_
-  exact Cardinal.mul_lt_of_lt hκ (hproj.trans_le Cardinal.cof_ord_le)
+  exact Cardinal.mul_lt_of_lt hκ (hproj.trans_le Ordinal.cof_ord_le κ)
     (Cardinal.iSup_lt_of_lt_cof_ord hproj (fun i => hblock i.1))
 
 /-- **Palette bound**: a proper colouring of the colour-`1` graph
@@ -244,10 +251,10 @@ theorem liftColor_palette_gt {e : Sym2 I → ℕ} {C : Type} {ν : I → Cardina
     (hν : ∀ i, (2 : Cardinal) ^ ν i < #(A i)) (i : I) :
     ν i < #C := by
   by_contra h
-  push_neg at h
+  have h : #C ≤ ν i := not_lt.mp h
   have h1 := liftColor_palette_bound p hp i
   have h2 : (2 : Cardinal) ^ #C ≤ 2 ^ ν i :=
-    Cardinal.power_le_power_right (by norm_num) h
+    Cardinal.power_le_power_left (by norm_num) h
   exact absurd (h1.trans h2) (not_le_of_gt (hν i))
 
 /-- If moreover the `ν i` are cofinal in `κ`, every palette has
@@ -260,8 +267,7 @@ theorem liftColor_palette_ge {e : Sym2 I → ℕ} {C : Type} {ν : I → Cardina
     (hcof : ∀ a : Cardinal, a < κ → ∃ i, a ≤ ν i) :
     κ ≤ #C := by
   by_contra h
-  push_neg at h
-  obtain ⟨i, hi⟩ := hcof #C h
+  obtain ⟨i, hi⟩ := hcof #C (not_le.mp h)
   exact absurd hi (not_le_of_gt (liftColor_palette_gt p hp hν i))
 
 /-- Chromatic number exactly `κ`, in palette form: some palette of size
@@ -285,14 +291,14 @@ theorem liftColor_chromatic_exactly {e : Sym2 I → ℕ} {ν : I → Cardinal}
     (hV : #(BlockVertex I A) = κ) :
     ChromaticExactly (I := I) (A := A) e κ := by
   constructor
-  · refine ⟨BlockVertex I A, id, hV, ?_⟩
+  · refine ⟨BlockVertex I A, fun v => v, hV, ?_⟩
     intro x y h1 hxy
     subst hxy
     obtain ⟨i, x⟩ := x
     rw [liftColor_same] at h1
-    split at h1 with hadj
+    by_cases hadj : shiftAdj x x
     · exact shiftAdj_irrefl x hadj
-    · omega
+    · rw [if_neg hadj] at h1; omega
   · intro C p hp
     exact liftColor_palette_ge p hp hν hcof
 
