@@ -143,9 +143,8 @@ theorem mk_blockVertex_blockOrder (hκ : Cardinal.IsStrongLimit κ)
   apply le_antisymm
   · refine (Cardinal.sum_le_mk_mul_iSup _).trans ?_
     refine Cardinal.mul_le_of_le hκ.aleph0_le hI ?_
-    apply iSup_le
-    intro i
-    exact (mk_shiftVertex_blockOrder_lt hκ (hνlt i) (hνinf i)).le
+    exact ciSup_le' fun i =>
+      (mk_shiftVertex_blockOrder_lt hκ (hνlt i) (hνinf i)).le
   · by_contra hlt
     push_neg at hlt
     obtain ⟨i, hi⟩ := hcof _ hlt
