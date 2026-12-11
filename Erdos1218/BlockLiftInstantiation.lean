@@ -143,8 +143,9 @@ theorem mk_blockVertex_blockOrder (hκ : Cardinal.IsStrongLimit κ)
   apply le_antisymm
   · refine (Cardinal.sum_le_mk_mul_iSup _).trans ?_
     refine Cardinal.mul_le_of_le hκ.aleph0_le hI ?_
-    exact iSup_le fun i =>
-      (mk_shiftVertex_blockOrder_lt hκ (hνlt i) (hνinf i)).le
+    apply iSup_le
+    intro i
+    exact (mk_shiftVertex_blockOrder_lt hκ (hνlt i) (hνinf i)).le
   · by_contra hlt
     push_neg at hlt
     obtain ⟨i, hi⟩ := hcof _ hlt
@@ -153,14 +154,14 @@ theorem mk_blockVertex_blockOrder (hκ : Cardinal.IsStrongLimit κ)
         rw [mk_shiftVertex_blockOrder (hνinf i)]; exact Order.lt_succ _)
     have h2 := Cardinal.le_sum
       (fun i => #(ShiftVertex (BlockOrder (ν i)))) i
-    exact absurd (hi.trans h2) (not_le_of_gt h1)
+    exact absurd ((h1.trans_le h2).trans_le hi) (lt_irrefl _)
 
 /-! ## Transport to `κ.ord.ToType` -/
 
 /-- Chromatic number exactly `κ` in palette form, for an arbitrary vertex
 type and colouring.  This generalizes `ChromaticExactly` (which is stated
 for the block-sum vertex type) so it can be transported. -/
-def ChromaticExactlyOn {V : Type} (c : Sym2 V → ℕ) (κ : Cardinal) : Prop :=
+def ChromaticExactlyOn {V : Type} (c : Sym2 V → ℕ) (κ : Cardinal.{0}) : Prop :=
   (∃ (C : Type) (p : V → C), #C = κ ∧
     ∀ x y : V, c s(x, y) = 1 → p x ≠ p y) ∧
   ∀ (C : Type) (p : V → C),
@@ -170,7 +171,7 @@ def ChromaticExactlyOn {V : Type} (c : Sym2 V → ℕ) (κ : Cardinal) : Prop :=
 colouring. -/
 theorem chromaticExactlyOn_liftColor {e : Sym2 I → ℕ}
     (h : ChromaticExactly (I := I) (A := fun i => BlockOrder (ν i)) e κ) :
-    ChromaticExactlyOn (liftColor e) κ :=
+    ChromaticExactlyOn (liftColor (A := fun i => BlockOrder (ν i)) e) κ :=
   h
 
 /-- Transport a colouring along an equivalence of vertex types:
@@ -253,7 +254,7 @@ theorem blockLift_instantiated (hκ : Cardinal.IsStrongLimit κ)
     have hlt : #(φ.symm '' Z) < κ :=
       liftColor_zero_card_lt hκ.aleph0_le hZ' hproj
         (fun i => mk_shiftVertex_blockOrder_lt hκ (hνlt i) (hνinf i))
-    rwa [← Cardinal.mk_congr (Equiv.Set.image φ.symm Z)] at hlt
+    rwa [Cardinal.mk_image_eq φ.symm.injective] at hlt
   · -- Chromatic number exactly `κ`: the abstract lift plus transport.
     apply chromaticExactlyOn_map_equiv φ
     apply chromaticExactlyOn_liftColor
