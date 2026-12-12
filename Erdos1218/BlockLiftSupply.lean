@@ -276,6 +276,114 @@ theorem blockLift_of_GCH (hGCH : Cardinal.GCH) :
   blockLift_of_GCH_and_1168 hGCH
     (Erdos1218.EHR.not_cardinalCountableColorRamsey_of_GCH hGCH)
 
+
+/-! ## Localization: GCH below `kappaIndex` suffices
+
+The global GCH hypothesis above is stronger than what the proof
+consumes.  Auditing the two GCH uses: the ported EHR argument uses
+GCH only at `ω` (`mk_Req_le` in `EHR1168.lean`: `2 ^ ℵ_ ω =
+ℵ_ (ω + 1)` bounds the requirement type), and strong-limitness of
+`κ = ℵ_ kappaIndex` uses GCH only at indices `β < kappaIndex`.
+Hence GCH *below* `kappaIndex` — no information at or above
+`kappaIndex` — already gives the full conclusion.  This is the
+exact residual hypothesis; global GCH is a corollary input, not
+the sharp one. -/
+
+/-- The EHR requirement bound from the single local instance
+`2 ^ ℵ_ ω = ℵ_ (ω + 1)` (the only GCH instance the ported
+1168 proof consumes). -/
+theorem mk_Req_le_of_local
+    (hpow : (2 : Cardinal.{0}) ^ ℵ_ ω = ℵ_ (ω + 1)) :
+    #Erdos1218.EHR.Req ≤ #Erdos1218.EHR.Vtx := by
+  have h1 : #Erdos1218.EHR.Req ≤ #{t : Set Erdos1218.EHR.Vtx // #t ≤ ℵ_ ω} :=
+    mk_subtype_mono fun t ht => ht.le
+  refine h1.trans ((mk_bounded_set_le Erdos1218.EHR.Vtx _).trans ?_)
+  have hinf : ℵ₀ ≤ #Erdos1218.EHR.Vtx := by
+    rw [Erdos1218.EHR.mk_Vtx]; exact aleph0_le_aleph _
+  rw [max_eq_left hinf, Erdos1218.EHR.mk_Vtx, ← hpow, ← power_mul,
+    mul_eq_self (aleph0_le_aleph _)]
+
+/-- **Erdős–Hajnal–Rado from the local instance alone:**
+`2 ^ ℵ_ ω = ℵ_ (ω + 1)` implies
+`¬ CardinalCountableColorRamsey (ℵ_ (ω + 1))`, via the ported
+colouring.  No other GCH instance is used. -/
+theorem not_cardinalCountableColorRamsey_of_local
+    (hpow : (2 : Cardinal.{0}) ^ ℵ_ ω = ℵ_ (ω + 1)) :
+    ¬ CardinalCountableColorRamsey (ℵ_ (ω + 1) : Cardinal.{0}) := by
+  obtain ⟨index⟩ := (Cardinal.le_def _ _).mp (mk_Req_le_of_local hpow)
+  intro h
+  obtain ⟨X, hX, hcard⟩ | ⟨n, x, y, z, hxy, hxz, hyz, h₁, h₂, h₃⟩ :=
+    h (Erdos1218.EHR.colouring index)
+  · obtain ⟨x, hx, y, hy, hne, hpos⟩ :=
+      Erdos1218.EHR.exists_positive index X hcard
+    exact (Nat.ne_of_gt hpos) (hX x hx y hy hne)
+  · exact Erdos1218.EHR.no_triangle index n x y z hxy hxz hyz h₁ h₂ h₃
+
+/-- Strong limit at a limit index from GCH *below that index*
+only: `μ < ℵ_ o` gives `μ ≤ ℵ_ β` for some `β < o`, and then
+`2 ^ μ ≤ 2 ^ ℵ_ β = ℵ_ (β + 1) < ℵ_ o`. -/
+theorem isStrongLimit_aleph_of_GCH_below
+    {o : Ordinal.{0}} (ho : Order.IsSuccLimit o)
+    (hGCH : ∀ β < o, (2 : Cardinal.{0}) ^ ℵ_ β = ℵ_ (β + 1)) :
+    IsStrongLimit (ℵ_ o) := by
+  refine ⟨(aleph_pos o).ne', ?_⟩
+  intro μ hμ
+  obtain ⟨β, hβo, hμβ⟩ : ∃ β < o, μ ≤ ℵ_ β := by
+    by_cases hμinf : ℵ₀ ≤ μ
+    · obtain ⟨β, rfl⟩ := mem_range_aleph_iff.mpr hμinf
+      exact ⟨β, aleph_lt_aleph.mp hμ, le_rfl⟩
+    · exact ⟨0, ho.pos, (not_le.mp hμinf).le.trans (by simp)⟩
+  have hpow : (2 : Cardinal.{0}) ^ μ ≤ ℵ_ (β + 1) :=
+    (power_le_power_left (by norm_num) hμβ).trans_eq (hGCH β hβo)
+  exact hpow.trans_lt (aleph_lt_aleph.mpr (ho.succ_lt hβo))
+
+theorem omega_lt_kappaIndex : (ω : Ordinal.{0}) < kappaIndex := by
+  have h1 : (ω : Ordinal.{0}) <
+      (ℵ_ ((ω : Ordinal.{0}) + 1) : Cardinal.{0}).ord := by
+    by_contra hlt
+    rw [not_lt] at hlt
+    have hcard : ℵ_ (ω + 1) ≤ ℵ₀ := by
+      have h := card_le_card hlt
+      rwa [card_ord, card_omega0] at h
+    exact absurd hcard (not_le_of_gt (aleph0_lt_aleph.mpr (by positivity)))
+  exact h1.trans_le le_add_self
+
+/-- **The lift from GCH below `kappaIndex` (conditional
+reduction, sharp hypothesis).**  Assuming only
+`∀ β < kappaIndex, 2 ^ ℵ_ β = ℵ_ (β + 1)` — GCH at indices
+below `kappaIndex = (ℵ_ (ω + 1)).ord + (ℵ_ (ω + 1)).ord`, with
+no hypothesis at or above `kappaIndex` — there is a colouring
+`c` on `kappa.ord.ToType` with no positive monochromatic
+triangle, every zero-homogeneous set of cardinality `< kappa`,
+and colour-`1` chromatic number exactly `kappa` (palette
+sense).  The instance at `β = ω < kappaIndex` discharges the
+1168 input via `not_cardinalCountableColorRamsey_of_local`;
+the instances at `β < kappaIndex` give strong-limitness of
+`kappa`.  This strictly weakens `blockLift_of_GCH`.  Still a
+conditional reduction, NOT an unconditional solve of 1168 or
+1218, and not submission-ready. -/
+theorem blockLift_of_GCH_below_kappa
+    (hGCH : ∀ β < kappaIndex,
+      (2 : Cardinal.{0}) ^ ℵ_ β = ℵ_ (β + 1)) :
+    ∃ c : Sym2 kappa.ord.ToType → ℕ,
+      (∀ (n : ℕ) (x y z : kappa.ord.ToType), x ≠ y → x ≠ z → y ≠ z →
+        ¬ (c s(x, y) = n + 1 ∧ c s(x, z) = n + 1 ∧ c s(y, z) = n + 1)) ∧
+      (∀ Z : Set kappa.ord.ToType,
+        (∀ x ∈ Z, ∀ y ∈ Z, x ≠ y → c s(x, y) = 0) → #Z < kappa) ∧
+      ChromaticExactlyOn c kappa := by
+  obtain ⟨e, he_tri, he_zero⟩ := exists_colouring_of_not_ramsey
+    (not_cardinalCountableColorRamsey_of_local
+      (hGCH ω omega_lt_kappaIndex))
+  exact blockLift_instantiated
+    (isStrongLimit_aleph_of_GCH_below isSuccLimit_kappaIndex hGCH)
+    nu_lt_kappa aleph0_le_nu nu_cofinal mk_index_le_kappa he_tri
+    (fun T hT => by rw [cof_ord_kappa]; exact he_zero T hT)
+
+#print axioms mk_Req_le_of_local
+#print axioms not_cardinalCountableColorRamsey_of_local
+#print axioms isStrongLimit_aleph_of_GCH_below
+#print axioms blockLift_of_GCH_below_kappa
+
 #print axioms exists_colouring_of_not_ramsey
 #print axioms cof_ord_kappa
 #print axioms isStrongLimit_kappa_of_GCH
