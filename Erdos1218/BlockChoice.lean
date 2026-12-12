@@ -1,7 +1,10 @@
 module
 
 public import Erdos1218.TwoEnded
-public import Mathlib
+-- Narrow import (was `public import Mathlib`, which made doc-gen4
+-- document all of Mathlib and timed out the docs CI job).
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.RCases
 
 /-!
 # Block-choice gluing
