@@ -6,7 +6,6 @@ module
 public import Mathlib.SetTheory.Cardinal.Cofinality.Ordinal
 public import Mathlib.Data.Sym.Sym2
 public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.RCases
 
 /-!
 # Shift graphs and the chromatic threshold
