@@ -6,7 +6,7 @@ public import Mathlib.SetTheory.Cardinal.Pigeonhole
 public import Mathlib.SetTheory.Cardinal.Cofinality.Ordinal
 public import Mathlib.SetTheory.Cardinal.Arithmetic
 public import Erdos1218.ErdosRado
-public import Erdos1218.FreeTransversal
+public import Erdos1218.EHR1168
 
 /-! # Bounded-neighbourhood transversal obstruction
 
