@@ -1,6 +1,11 @@
 module
 
-public import Mathlib
+-- Narrow imports (was `public import Mathlib`): doc-gen4 generates
+-- documentation for every transitive import, so importing all of
+-- Mathlib made the docs CI job exceed its 30-minute timeout.
+public import Mathlib.SetTheory.Cardinal.Cofinality.Ordinal
+public import Mathlib.Data.Sym.Sym2
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Shift graphs and the chromatic threshold
