@@ -1,7 +1,10 @@
 # Erdős Problem 1218: negative partition relations in ZFC
 
-A Lean 4 formalization, prepared for the
-[Palomar](https://palomar-registry.org/) registry, of the classical
+[![CI](https://github.com/Svyable/erdos-1218-palomar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Svyable/erdos-1218-palomar/actions/workflows/ci.yml)
+[![Palomar registry](https://img.shields.io/badge/Palomar-2026--12--05--000069-blue)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000069&version=1)
+
+A Lean 4 formalization, recorded in the
+[Palomar registry](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-05-000069&version=1), of the classical
 lexicographic colouring $2^\mu \not\to (\mu^+, 4)^3$ and its consequences for
 [Erdős Problem 1218](https://www.erdosproblems.com/1218) at
 $\beta = \omega_{\omega+1}$.
@@ -54,6 +57,10 @@ Read the
 [Palomar submission policy](https://github.com/PalomarRegistry/PalomarPolicy/blob/main/CONTRIBUTING.md),
 then [open the submission form](https://submit.palomar-registry.org/) with the
 full 40-character commit SHA.
+
+## Citing
+
+See [CITATION.cff](CITATION.cff), and name the commit you used.
 
 ## Licence and credits
 

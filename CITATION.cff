@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use this formalization, please cite it with the commit you used. The colouring argument is classical; see the README for credits.
+type: software
+title: "Erdős Problem 1218: negative partition relations in ZFC (Lean 4)"
+authors:
+  - family-names: Benson
+    given-names: Sven Hardy
+    alias: Svyable
+license: Apache-2.0
+repository-code: https://github.com/Svyable/erdos-1218-palomar
